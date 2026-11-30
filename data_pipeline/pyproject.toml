@@ -1,0 +1,37 @@
+[project]
+name = "qdata"
+version = "0.1.0"
+description = "한국·미국 주식 데이터 수집(OpenDART·KRX·ECOS·FRED)과 밸류에이션 엔진(DCF·상대가치)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<3",
+    "pyarrow>=15",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+    # 1.2 이상: KRX 정보데이터시스템 로그인(KRX_ID/KRX_PW) 지원
+    "pykrx>=1.2",
+]
+
+[project.scripts]
+qdata = "qdata.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["qdata"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# pandas 2.3 내부에서 나는 numpy 경고(우리 코드와 무관)
+filterwarnings = ["ignore:The 'generic' unit for NumPy timedelta:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120

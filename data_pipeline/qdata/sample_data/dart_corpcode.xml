@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<result>
+  <list><corp_code>99999999</corp_code><corp_name>가상전자(예시)</corp_name><stock_code>999999</stock_code><modify_date>20250101</modify_date></list>
+  <list><corp_code>99999998</corp_code><corp_name>비상장예시</corp_name><stock_code> </stock_code><modify_date>20250101</modify_date></list>
+</result>
