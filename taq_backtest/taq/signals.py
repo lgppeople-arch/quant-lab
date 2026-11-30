@@ -32,9 +32,15 @@ def vix_flag(vix: pd.Series, p: dict) -> pd.Series:
         # 보완: 과거 1년 분포의 분위수 + 단기 급등률
         lb = p["lookback"]
         hi = vix.rolling(lb, min_periods=lb // 2).quantile(p["q_high"])
-        lo = vix.rolling(lb, min_periods=lb // 2).quantile(p["q_low"])
         roc = vix / vix.shift(p["roc_window"]) - 1
-        flag = (vix >= hi) | (vix <= lo) | (roc >= p["roc_threshold"])
+        flag = (vix >= hi) | (roc >= p["roc_threshold"])
+        # 절대 하한: 위기가 길어지면 1년 분위수 기준선도 같이 올라가 경고가 꺼지는 것을 막는다
+        if p.get("stress_floor") is not None:
+            flag = flag | (vix >= p["stress_floor"])
+        # 과열(낮은 VIX) 경고는 선택 사항. q_low 가 없으면 쓰지 않는다
+        if p.get("q_low") is not None:
+            lo = vix.rolling(lb, min_periods=lb // 2).quantile(p["q_low"])
+            flag = flag | (vix <= lo)
     else:
         raise ValueError(f"알 수 없는 VIX 모드: {p['mode']}")
     return flag.fillna(False).astype(float)

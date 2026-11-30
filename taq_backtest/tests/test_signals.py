@@ -23,10 +23,21 @@ def test_adaptive_vix_catches_slow_bear_fixed_does_not():
     slow = np.linspace(14, 22, 120)
     vix = pd.Series(np.concatenate([calm, slow]))
     fixed = vix_flag(vix, {"mode": "fixed", "complacency": 12, "stress": 25})
-    adaptive = vix_flag(vix, {"mode": "adaptive", "lookback": 252, "q_high": 0.8, "q_low": 0.1,
-                              "roc_window": 10, "roc_threshold": 0.3})
+    adaptive = vix_flag(vix, {"mode": "adaptive", "lookback": 252, "q_high": 0.8, "q_low": None,
+                              "roc_window": 10, "roc_threshold": 0.3, "stress_floor": 25})
     assert fixed.iloc[300:].sum() == 0
     assert adaptive.iloc[320:].mean() > 0.9
+
+
+def test_stress_floor_keeps_warning_in_long_crisis():
+    # VIX 가 1년 넘게 40 근처에 머무는 장기 위기: 분위수 기준만 쓰면 기준선이 따라 올라가 경고가 꺼진다
+    rng = np.random.default_rng(2)
+    vix = pd.Series(np.concatenate([15 + rng.normal(0, 0.5, 260), 40 + rng.normal(0, 2, 400)]))
+    base = {"mode": "adaptive", "lookback": 252, "q_high": 0.8, "q_low": None, "roc_window": 10, "roc_threshold": 0.3}
+    only_q = vix_flag(vix, {**base, "stress_floor": None})
+    with_floor = vix_flag(vix, {**base, "stress_floor": 25})
+    assert only_q.iloc[560:].mean() < 0.5
+    assert with_floor.iloc[260:].mean() == 1.0
 
 
 def test_score_to_weight_mapping(cfg):

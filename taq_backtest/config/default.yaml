@@ -42,13 +42,15 @@ legacy:
 # ── 보완 버전 ───────────────────────────────────────────────────────
 improved:
   ma: {window: 20, consecutive: 3, buffer: 0.01}        # 종가가 20일선 -1% 아래로 3일 연속
+  # 근거: docs/vix_threshold_note.md (FRED VIXCLS 1990~2026 분포 분석)
   vix:
     mode: adaptive
     lookback: 252          # 과거 1년 분포 기준
-    q_high: 0.80           # 상위 20% 수준이면 경고
-    q_low: 0.10            # 하위 10%(과열)면 경고
+    q_high: 0.80           # 최근 1년 상위 20% 수준이면 경고 (저변동 국면의 상대적 상승을 잡음)
     roc_window: 10
     roc_threshold: 0.30    # 10영업일 +30% 급등이면 경고
+    stress_floor: 25       # 절대 하한: VIX ≥ 25 (1990년 이후 상위 약 17%)면 항상 경고
+    q_low: null            # 과열(낮은 VIX) 경고는 끔. 쓰려면 0.10 처럼 숫자를 넣는다
   rates:
     mode: decomposed       # 10년 금리 = 실질금리(DFII10) + 기대인플레이션(T10YIE)
     window: 20
