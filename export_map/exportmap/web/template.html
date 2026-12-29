@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>한국 수출 지도</title>
+<meta name="claude:search" content="한국의 월별 수출을 지구본과 시군구 지도로 보는 대시보드. 업종이나 품목, 나라, 지역, 달을 고르면 수출액과 전년 대비 증감이 함께 바뀐다. 어두운 배경에 파란 점은 작년 금액, 금색 점은 늘어난 금액이다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#060912;--panel:#0b1120;--line:#1d2740;--ink:#eef2fb;--sub:#9aa6c0;--blue:#6d8ff0;--gold:#c98a1f;--up:#ff7a7a;--down:#74b0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:14px/1.4 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template:auto minmax(0,1fr) auto/320px minmax(0,1fr) 350px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:6px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 18px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;font-weight:700}
+.seg{display:flex;gap:2px;background:#111a2e;border-radius:10px;padding:3px}
+.seg button{padding:6px 14px;border-radius:8px;color:var(--sub);text-align:center}
+.seg [aria-pressed=true]{background:#26365e;color:var(--ink);font-weight:600}
+#sample{background:#5b2330;color:#ffe3e3;border-radius:8px;padding:6px 12px;font-weight:600}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+#chips button{background:#1a2542;border-radius:99px;padding:5px 12px}
+aside{overflow-y:auto;padding:14px;background:var(--panel);scrollbar-width:thin;scrollbar-color:#2a3657 transparent}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+#big{font-size:34px;font-weight:700;line-height:1.1;margin:2px 0 0}
+#big small{font-size:14px;font-weight:500;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px}
+h2{font-size:14px;margin:18px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 span{font-weight:400}
+.sorts{display:flex;gap:10px;font-weight:400;font-size:13px;color:var(--sub)}
+.sorts [aria-pressed=true]{color:var(--ink);font-weight:600}
+.row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 46px 56px 58px;gap:5px;align-items:center;padding:6px;border-radius:8px}
+#right .row{grid-template-columns:minmax(0,1fr) 46px 58px 58px;border-top:1px solid #141d33;border-radius:0}
+.row:hover{background:#141e36}
+.row[aria-pressed=true]{background:#22305a}
+.row.item{padding-left:16px;font-size:13px}.row.item b{white-space:normal}
+.row b,.row i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row b{font-weight:600;display:block}
+.row i{font-style:normal;display:block;color:var(--sub);font-size:12px}
+.n{text-align:right;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}
+svg{display:block}
+main{position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.korea{cursor:default}
+#legend{position:absolute;right:14px;bottom:10px;text-align:right;font-size:13px;color:var(--sub);pointer-events:none}
+#legend em{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:6px}
+#zoom{position:absolute;right:14px;top:14px;display:grid;gap:4px}
+#zoom button{width:36px;height:36px;background:#141e36;border-radius:8px;text-align:center;font-size:18px}
+#tip{position:absolute;pointer-events:none;background:#16203a;border:1px solid #33436f;border-radius:8px;padding:7px 10px;font-size:13px;white-space:nowrap;z-index:3}
+#months{grid-column:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:8px 14px;border-top:1px solid var(--line)}
+#months button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:96px;border-radius:8px;padding:4px 2px;font-size:13px;color:var(--sub)}
+#months button:hover{background:#141e36}
+#months [aria-pressed=true]{background:#22305a;color:var(--ink);font-weight:600}
+#months span{width:22px;margin-top:2px;border-radius:2px}
+#months .g{background:var(--gold)}#months .b{background:var(--blue)}#months .l{border:1px dashed #6b7898}
+#left,#right{grid-row:2/4}#left{grid-column:1}#right{grid-column:3}
+main{grid-area:2/2}#months{grid-area:3/2}
+footer{font-size:12px;color:var(--sub);margin-top:18px;line-height:1.6}
+@media(max-width:1000px){
+ body{display:flex;flex-direction:column;overflow:auto;height:auto}
+ canvas{touch-action:pan-y}
+ main{height:min(100vw,62vh);flex:none;order:1}#months{order:2}#left{order:3}#right{order:4}
+ aside{border:0!important;border-top:1px solid var(--line)!important}
+ #months{padding:8px 6px;gap:1px}#months button{font-size:12px;height:88px}#months span{width:14px}
+ .row{padding-block:9px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>한국 수출 지도</h1>
+ <div class="seg" id="views"><button data-v="world">세계</button><button data-v="korea">한국</button></div>
+ <div id="chips"></div>
+ <div id="sample" hidden>예시 데이터입니다. 실제 수출액이 아닙니다.</div>
+</header>
+<aside id="left"></aside>
+<main><canvas id="cv" role="img" aria-label="수출 지도. 같은 숫자가 옆 목록에 있습니다."></canvas>
+ <div id="zoom"><button data-z="1.3" aria-label="확대">+</button><button data-z="0.77" aria-label="축소">−</button><button data-z="0" aria-label="처음 위치로">⟲</button></div>
+ <div id="legend"></div><div id="tip" hidden></div></main>
+<div id="months"></div>
+<aside id="right"></aside>
+<script>/*VENDOR*/</script>
+<script>/*DATA*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
