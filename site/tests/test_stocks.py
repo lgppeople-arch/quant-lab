@@ -171,6 +171,12 @@ def test_missing_key_leaves_reason_instead_of_crashing(monkeypatch, capsys):
     cli.print_stocks(out)
 
 
+def test_small_chart_ends_at_the_price(payload):
+    for x in payload["items"]:
+        assert x["chart"]["close"][-1] == x["price"] and x["chart"]["days"][-1] == x["day"]
+        assert len(x["chart"]["days"]) == len(set(x["chart"]["days"])) == len(x["chart"]["close"]) > 200
+
+
 def test_page_contains_stock_screen(payload):
     page = build_html({"stocks": payload})
     assert "/*STOCK*/" not in page and "가나반도체" in page and Path(WEB / "stock.js").read_text(encoding="utf-8")[:60] in page

@@ -14,7 +14,7 @@ from taq.metrics import drawdown
 from taq.signals import ASSETS, SIGNALS
 
 from .record import live_result
-from .signals import FORWARD_DAYS, STATES, after_event, signal_details, trend_state
+from .signals import FORWARD_DAYS, STATES, after_event, signal_details, signal_sparks, trend_state
 
 METRICS = ["CAGR", "변동성", "샤프", "소르티노", "MDD", "칼마", "연회전율", "평균 QQQ 비중"]
 
@@ -82,7 +82,9 @@ def build_payload(data: MarketData, cfg: dict, made_at: str, log: pd.DataFrame |
               for (n, p), g in ctx["stress"].groupby(["구간", "기간"], sort=False)]
 
     signals = signal_details(data, version_params(cfg, "improved"), diag)
+    sparks = signal_sparks(data, version_params(cfg, "improved"))
     for s in signals:
+        s["spark"] = sparks.get(s["key"])
         on = diag[s["key"]] > 0
         s["points"] = float(diag[s["key"]].iloc[-1]) * float(cfg["signal_weights"][s["key"]])
         s["after"] = after_event(close, on & ~on.shift(fill_value=False), start)  # 경고가 새로 켜진 날만 센다

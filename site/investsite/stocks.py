@@ -108,10 +108,13 @@ def stock_payload(d: StockData, cfg: dict) -> dict:
     checks = compare_accounts(d.fin, d.key_accounts)
     health = score(d.code, d.peer_table) if d.peer_table is not None else None
     r, gt = cfg["discount_rate"], cfg["terminal_growth"]
+    week = d.close.dropna().iloc[::-1].iloc[::5].iloc[::-1]          # 마지막 날부터 5거래일 간격. 작은 차트용
+    week = week[week.index > day - pd.DateOffset(years=cfg["years"])]
     row = lambda x, label, fcf: {"label": label, "revenue": _num(x["revenue"]), "oi": _num(x["operating_income"]),
                                  "ni": _num(x["net_income_parent"]), "fcf": _num(fcf), "disclosed": f"{x['disclosed_at']:%Y-%m-%d}", "url": dart_url(x["rcept_no"])}
     return {
         "code": d.code, "name": d.name, "industry": d.industry,
+        "chart": {"days": [f"{t:%Y-%m-%d}" for t in week.index], "close": [round(float(v), 2) for v in week]},
         "price": price, "day": f"{day:%Y-%m-%d}", "prev": _num(d.close.iloc[-2]) if len(d.close) > 1 else None,
         "shares": float(last["shares"]), "cap": float(cap), "ev": float(ev),
         "debt": float(last["debt"]), "cash": _num(last["cash"]), "liquid": float(last["liquid_assets"]), "deposits": float(last["customer_deposits"]), "netDebt": float(last["net_debt"]), "nci": nci,
