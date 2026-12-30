@@ -44,7 +44,7 @@ function treemap(tree, by, { size, move: rate, chosen, pick, line, tip: more, fu
   tree.replaceChildren(...squares(by.map(x => Math.sqrt(size(x))), W, H).map(([x, y, w, ht], i) => {
     const c = by[i], m = rate(c), k = Math.round(Math.min(1, Math.abs(m || 0) / full) * 62) + (m ? 34 : 0), col = `color-mix(in oklab,var(--${m < 0 ? "down" : "up"}) ${k}%,#262a34)`;
     const tight = w < 110 || ht < 80, room = w - G - (tight ? 18 : 36), whole = room / textWidth(c.name) * .98;
-    const two = whole < 15 && ht > 76, big = Math.max(11, Math.min(46, two ? Math.min(16, whole * 1.75) : whole, ht * .24)), show = room > 24 && ht > 34;
+    const two = whole < 15 && ht > 62, big = Math.max(11, Math.min(46, two ? Math.min(16, whole * 1.75) : whole, ht * .24)), show = room > 24 && ht > 34;
     return hint(h("button.tile", { type: "button", "aria-pressed": String(c === chosen), "aria-label": `${c.name} ${signed(m, 2)}`, onclick: () => pick(c),
       style: `left:${x + G / 2}px;top:${y + G / 2}px;width:${w - G}px;height:${ht - G}px;${tight ? "padding:7px 8px;" : ""}background:radial-gradient(130% 120% at 82% 100%,color-mix(in oklab,${col} 92%,#fff),color-mix(in oklab,${col} 86%,#0a0b12) 45%,color-mix(in oklab,${col} 60%,#0a0b12));` },
       show ? [h("b", { style: `font-size:${big}px${two ? ";white-space:normal;word-break:break-all" : ""}` }, c.name), h("span", { style: `font-size:${Math.max(11, big * .5)}px;font-weight:700;margin-top:${big * .12}px` }, signed(m, 2)), ht > 130 && w > 130 ? h("span", { style: "font-size:13px;opacity:.86;margin-top:5px" }, line(c)) : null] : null),

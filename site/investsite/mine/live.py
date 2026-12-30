@@ -65,6 +65,8 @@ class Dart:
         now = datetime.now(ZoneInfo("Asia/Seoul"))
         corps = dart.load_corp_codes()
         corp = corps.loc[corps["stock_code"] == code, "corp_code"]
+        if corp.empty and code[-1] != "0":   # 우선주는 같은 회사의 보통주 코드로 찾는다
+            corp = corps.loc[corps["stock_code"] == code[:5] + "0", "corp_code"]
         if corp.empty:                       # ETF 처럼 재무제표가 없는 종목
             return None
         years = range(now.year - 4, now.year + 1)

@@ -3,13 +3,36 @@
 from __future__ import annotations
 
 import pandas as pd
-from qdata.financials import BS, _pick, annual_metrics, ttm_metrics
+from qdata.financials import BS, IS, SINGLE, _clean, _pick, _rows, annual_metrics, ttm_metrics
 
 from ..value import adjust_shares
+
+PARENT_INCOME = SINGLE["net_income_parent"][1][0]
+
+
+def tag_parent_income(fin: pd.DataFrame) -> pd.DataFrame:
+    """지배주주 순이익을 표준 이름 없이 적은 보고서에 표준 계정 ID 를 붙인다.
+
+    '지배기업의 소유주'처럼 총포괄손익에도 쓰는 이름이 있어, 비지배 몫과 더해 당기순이익이 되는 줄만 고른다."""
+    out = fin.reset_index(drop=True)
+    for _, g in out.groupby(["bsns_year", "report"]):
+        sub, total = _rows(g, IS), _pick(g, *SINGLE["net_income"])
+        if (sub["account_id"] == PARENT_INCOME).any() or pd.isna(total):
+            continue
+        name = _clean(sub["account_nm"])
+        rows = lambda hit, sub=sub, name=name: sub.loc[hit & ~name.str.contains("포괄"), "amount"].dropna()
+        outside = [0.0, *rows(name.str.contains("비지배"))]
+        near = max(abs(total) * 1e-5, 2e6)      # 백만원 단위로 적은 보고서의 반올림 차이
+        for i, v in rows(name.str.contains("지배") & ~name.str.contains("비지배")).items():
+            if any(abs(v + w - total) <= near for w in outside):
+                out.loc[i, "account_id"] = PARENT_INCOME
+                break
+    return out
 
 
 def fundamentals(fin: pd.DataFrame, shares: pd.DataFrame, splits: pd.Series, price: float) -> dict | None:
     """못 구한 숫자는 None. 주당 값은 보통주와 우선주를 합한 유통주식 수로 나눈다(종목 화면과 같은 기준)."""
+    fin = tag_parent_income(fin)
     years, ttm = annual_metrics(fin), ttm_metrics(fin)
     if years.empty or ttm.empty or shares.empty:
         return None

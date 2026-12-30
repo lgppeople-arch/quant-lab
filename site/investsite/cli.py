@@ -84,8 +84,10 @@ def serve(out_dir: Path, port: int, browser: bool) -> int:
 
     page = out_dir / "site.html"
     today = datetime.now().astimezone().date()
-    if not page.exists() or datetime.fromtimestamp(page.stat().st_mtime).astimezone().date() != today:
-        print("[준비] 오늘 화면을 만듭니다. 1분쯤 걸립니다.")
+    code = max(f.stat().st_mtime for f in Path(__file__).parent.rglob("*") if f.suffix in (".py", ".js", ".html"))
+    made = page.stat().st_mtime if page.exists() else 0
+    if made < code or datetime.fromtimestamp(made).astimezone().date() != today:   # 오늘 것이 아니거나 그 뒤에 코드가 바뀌었으면
+        print("[준비] 화면을 새로 만듭니다. 1분쯤 걸립니다.")
         try:
             main(["--out", str(out_dir), "update"])
         except (Exception, SystemExit) as e:  # 새로 못 만들면 지난 화면이라도 연다

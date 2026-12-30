@@ -14,10 +14,12 @@ from investsite import cli
 from investsite.mine import board, macro
 from investsite.mine import indicators as ind
 from investsite.mine.account import Account, history, portfolio
+from investsite.mine.fundamentals import PARENT_INCOME, fundamentals
 from investsite.mine.sample import SampleClient, sample_account, sample_fred, walk
 from investsite.mine.strategies import Strategies, clean
 from investsite.mine.toss import TossClient, TossError
 from investsite.server import make_server
+from investsite.stocks_sample import sample_stocks
 
 PKG = Path(cli.__file__).parent
 CLOSE = [c["close"] for c in walk("시험", 300, 100.0, 0.0)]
@@ -76,6 +78,26 @@ def test_portfolio_converts_dollars_and_adds_up():
     assert sum(i["weight"] for i in p["items"]) == pytest.approx(1)
     us = next(i for i in p["items"] if i["symbol"] == "XAJA")
     assert us["valueKrw"] == pytest.approx(us["quantity"] * us["lastPrice"] * 1_400)
+
+
+def test_total_rates_match_the_amounts_shown():
+    t = portfolio(SampleClient().holdings(), 1_480.0)["totals"]      # 토스가 비율에 쓴 환율과 다른 환율
+    assert t["plRate"] == pytest.approx(t["pl"] / t["purchase"])
+    assert t["dailyRate"] == pytest.approx(t["daily"] / (t["value"] - t["daily"]))
+
+
+def test_parent_income_is_found_without_the_standard_name():
+    d = sample_stocks()[0]
+    want, fin = fundamentals(d.fin, d.shares, d.splits, 100.0), d.fin.copy()
+    hit = fin["account_id"] == PARENT_INCOME
+    fin.loc[hit, ["account_id", "account_nm"]] = ["-표준계정코드 미사용-", "지배기업의 소유주"]
+    wrong = fin[hit].assign(amount=lambda x: x["amount"] * 3, add_amount=lambda x: x["add_amount"] * 3)   # 이름이 같은 총포괄손익 줄
+    minus = fin[hit].set_index(["bsns_year", "report"])
+    total = d.fin[(d.fin["account_nm"] == "당기순이익") & d.fin["sj_div"].isin(["IS", "CIS"])].set_index(["bsns_year", "report"])
+    rest = minus.assign(account_nm="비지배지분", amount=total["amount"] - minus["amount"]).reset_index()
+    assert fundamentals(pd.concat([wrong, fin], ignore_index=True), d.shares, d.splits, 100.0)["eps_ttm"] is None   # 맞춰 볼 줄이 없으면 비워 둔다
+    got = fundamentals(pd.concat([wrong, fin, rest], ignore_index=True), d.shares, d.splits, 100.0)
+    assert want["eps_ttm"] and got["eps_hist"] == want["eps_hist"] and got["eps_ttm"] == want["eps_ttm"]
 
 
 def test_history_leaves_out_stocks_without_old_prices():

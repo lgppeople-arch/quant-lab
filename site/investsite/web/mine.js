@@ -137,6 +137,7 @@ function minePortfolio() {
   const lines = [], left = H && H.left.length ? ` ${josa(H.left.join(", "), "은", "는")} 1년 전 시세가 없어 뺐습니다.` : "";
   const top = h("section.card.port", null, hero, h("div", { style: "display:flex;flex-direction:column;min-width:0" }, h("div.bar", null, names, H ? seg(PERIODS, V.range, k => { V.range = k; frame(); }, "비교 기간") : null), H ? box : h("p.sub", null, mineError || "지수와 비교하는 선을 계산하는 중입니다."),
     H ? h("p.sub", { style: "margin:4px 0 0" }, `지금 가진 종목과 수량을 그때도 그대로 들고 있었다고 보고 그린 선입니다. 실제 내 계좌의 과거 수익은 아니며, 환율은 지금 값입니다.${left}`) : null));
+  tree.classList.toggle("many", M.items.length > 10);
   const main = h("main.scrolls", null, top, h("div.bar", { style: "margin:14px 2px 8px" }, h("span.sub", null, "칸의 넓이는 비중, 색은 등락"), seg([["daily", "오늘"], ["total", "내 수익률"]], V.mode, k => { V.mode = k; drawTree(); }, "지도 색")), tree, h("section.card.listcard", null, list));
   mineShell("", "port2", main, side);
   drawAll();
@@ -261,13 +262,14 @@ function mineOne(x) {
   const at = (k, i) => (d.lines[k] || [])[i], num = v => v === null || v === undefined ? "없음" : v.toFixed(Math.abs(v) < 10 ? 1 : 0);
   const showDay = i => read.replaceChildren(h("b", null, d.days[i]), " · 종가 ", h("b", null, cash(d.close[i], cur)), ` · 거래량 ${Math.round(d.volume[i]).toLocaleString("ko-KR")}`, ...OSC[V.osc][1].map(([k, t]) => ` · ${t} ${num(at(k, i))}`));
   const dots = k => d.days.map((t, i) => at(k, i) === null || at(k, i) === undefined ? { time: t } : { time: t, value: at(k, i) });
+  const price = v => cur === "USD" ? v.toFixed(2) : Math.round(v).toLocaleString("ko-KR"), priced = { priceFormat: { type: "custom", minMove: .01, formatter: price } };
   function plot() {
     if (chart) chart.remove();
     makeChart(box, false); series = {};
     const thin = (k, color, pane = 0, more = {}) => { const l = chart.addSeries(LC.LineSeries, { color: css(color), lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...more }, pane); l.setData(dots(k)); return l; };
-    if (V.lines.ma) MAS.forEach(([k, , c]) => thin(k, c, 0, { lineStyle: 0 }));
-    if (V.lines.bb) ["bbUpper", "bbLower"].forEach(k => thin(k, "--dim", 0, { lineStyle: 2 }));
-    series.main = glowLine(d.close, "#8fc0ff", { days: d.days, area: .2, format: v => cur === "USD" ? v.toFixed(2) : Math.round(v).toLocaleString("ko-KR") });
+    if (V.lines.ma) MAS.forEach(([k, , c]) => thin(k, c, 0, priced));
+    if (V.lines.bb) ["bbUpper", "bbLower"].forEach(k => thin(k, "--dim", 0, { lineStyle: 2, ...priced }));
+    series.main = glowLine(d.close, "#8fc0ff", { days: d.days, area: .2, format: price });
     marks = []; drawMarks();
     const vol = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: { type: "custom", minMove: 1, formatter: v => v >= 1e4 ? Math.round(v / 1e4).toLocaleString("ko-KR") + "만" : v.toFixed(0) } }, 1);
     vol.setData(d.days.map((t, i) => ({ time: t, value: d.volume[i], color: css(i && d.close[i] < d.close[i - 1] ? "--down" : "--up") + "99" })));

@@ -39,9 +39,10 @@ def portfolio(raw: dict, fx: float) -> dict:
     for i in items:
         i["weight"] = i["valueKrw"] / total if total else 0.0
     items.sort(key=lambda i: -i["valueKrw"])
-    return {"fx": fx, "items": items, "totals": {
-        "purchase": krw(raw["totalPurchaseAmount"]), "value": krw(raw["marketValue"]["amount"]), "pl": krw(raw["profitLoss"]["amount"]),
-        "plRate": _num(raw["profitLoss"]["rate"]), "daily": krw(raw["dailyProfitLoss"]["amount"]), "dailyRate": _num(raw["dailyProfitLoss"]["rate"])}}
+    buy, value, pl, daily = (krw(p) for p in (raw["totalPurchaseAmount"], raw["marketValue"]["amount"], raw["profitLoss"]["amount"], raw["dailyProfitLoss"]["amount"]))
+    # 합계의 비율은 토스가 준 값 대신 바로 옆에 보이는 원화 금액으로 계산한다. 토스 값은 환율 기준이 달라 금액과 어긋난다
+    return {"fx": fx, "items": items, "totals": {"purchase": buy, "value": value, "pl": pl, "plRate": pl / buy if buy else 0.0,
+                                                 "daily": daily, "dailyRate": daily / (value - daily) if value != daily else 0.0}}
 
 
 def relative(candles: list[dict], index: list[dict]) -> list[float | None]:
