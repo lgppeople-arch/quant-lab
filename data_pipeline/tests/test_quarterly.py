@@ -60,6 +60,13 @@ def test_net_debt_subtracts_short_term_deposits():
     assert annual_metrics(fin).iloc[0]["net_debt"] == 30
 
 
+def test_money_customers_left_is_not_company_cash():
+    fin = make(2025, "FY", [("BS", "ifrs-full_CashAndCashEquivalents", "현금및현금성자산", "100", ""), ("BS", "dart_DueFromBanksAtAmortisedCost", "예치금", "10", ""),
+                            ("BS", "ifrs-full_CurrentDepositsFromCustomers", "예수부채", "60", "")], "20260315000001")
+    m = annual_metrics(fin).iloc[0]
+    assert m["customer_deposits"] == 60 and m["net_debt"] == -50
+
+
 def test_names_with_brackets_and_real_capex_id():
     fin = make(2025, "FY", [("CIS", X, "영업이익(손실)", "-7", ""), ("CF", "ifrs-full_PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "유형자산의 취득", "40", "")],
                "20260315000001")

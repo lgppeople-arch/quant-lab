@@ -11,12 +11,16 @@ function stock(arg) {
   const S = T.items.find(x => x.code === arg) || T.items[0];
   const set = { r: T.r, gt: T.gt, base: S.base && !(S.base.ttm.fcf > 0) && S.base.avg.fcf > 0 ? "avg" : "ttm", g: S.growth };
 
-  const impliedOf = s => s.error || s.block ? null : Value.implied(s.ev, s.base.ttm.fcf, T.r, T.gt) ?? Value.implied(s.ev, s.base.avg.fcf, T.r, T.gt);
+  const growthText = s => {
+    if (s.block) return "성장률 계산 안 함";
+    const [a, b] = ["ttm", "avg"].map(k => { const g = Value.implied(s.ev, s.base[k].fcf, T.r, T.gt); return g === null ? "없음" : signed(g); });
+    return `최근 ${a}, 3년 평균 ${b}`;
+  };
   const left = h("aside", { id: "left" }, h("h2", null, "회사"),
-    T.items.map(s => { const g = impliedOf(s); return h("button.pick", { type: "button", "aria-pressed": String(s === S), onclick: () => { location.hash = "stock/" + s.code; } },
+    T.items.map(s => h("button.pick", { type: "button", "aria-pressed": String(s === S), onclick: () => { location.hash = "stock/" + s.code; } },
       h("b", null, s.name), s.health ? h("span.tag", null, `체력 ${Math.round(s.health.total)}점`) : h("span.tag", null, "체력 없음"),
-      h("span.sub", null, s.error ? "자료 없음" : `${krw(s.price)} · ${g === null ? "역산 안 함" : `주가에 담긴 성장률 ${signed(g)}`}`)); }),
-    h("p.sub", null, "주가에 담긴 성장률은 지금 주가가 맞으려면 현금흐름이 10년간 매년 늘어야 하는 비율입니다. 낮다고 좋은 회사라는 뜻은 아닙니다."),
+      h("span.sub", null, s.error ? "자료 없음" : krw(s.price)), s.error ? null : h("span.sub", null, growthText(s)))),
+    h("p.sub", null, "회사 밑의 %는 주가에 담긴 성장률입니다. 지금 주가가 맞으려면 현금흐름이 10년간 매년 얼마나 늘어야 하는지를 최근 4개 분기 기준과 3년 평균 기준으로 구했습니다. 낮다고 좋은 회사라는 뜻은 아닙니다."),
     h("p.sub", null, "회사 목록은 site/config/stocks.yaml 에서 바꿉니다."));
   view.className = "stock";
   if (S.error) return view.replaceChildren(left, h("main", null, h("h1", null, S.name), h("p", null, S.error)), h("aside", { id: "right" }, stockFooter()));
@@ -45,16 +49,18 @@ function stock(arg) {
     for (const [name, k, unit, why] of [["PER", S.per, b.ni === null ? null : b.ni / S.shares, "순이익이 적자라"], ["PBR", S.pbr, S.bps, "자기자본이 없어"]]) {
       if (!k) out.push([name, "", `과거 ${T.bandYears}년 ${name}을 구할 날이 부족합니다.`]);
       else if (!(unit > 0)) out.push([name, "", `${BASE_KO[set.base]} ${why} 계산하지 않았습니다.`]);
-      else out.push([name, `과거 ${T.bandYears}년 ${times(k.lo)} / ${times(k.mid)} / ${times(k.hi)}`, k.lo * unit, k.mid * unit, k.hi * unit]);
+      else out.push([name, `${period(k)} ${times(k.lo)} / ${times(k.mid)} / ${times(k.hi)}`, k.lo * unit, k.mid * unit, k.hi * unit]);
     }
     return out;
   }
+
+  const period = k => k.days >= 1100 ? `과거 ${T.bandYears}년` : `${k.since}부터 ${k.days.toLocaleString("ko-KR")}일`;   // 늦게 정정 공시했거나 적자였던 기간은 빠진다
 
   function draw() {
     const b = S.base[set.base], g = S.block ? null : Value.implied(S.ev, b.fcf, set.r, set.gt), other = set.base === "ttm" ? "avg" : "ttm";
     const g2 = S.block ? null : Value.implied(S.ev, S.base[other].fcf, set.r, set.gt);
     head.replaceChildren(...title(g === null ? `${S.name}: 이 기준으로는 주가에 담긴 성장률을 구할 수 없습니다`
-      : g >= 0 ? `${S.name}: 지금 주가가 맞으려면 현금흐름이 10년간 매년 ${pct(g)} 늘어야 합니다` : `${S.name}: 현금흐름이 10년간 매년 ${pct(-g)}씩 줄어도 맞는 주가입니다`,
+      : g >= 0 ? `${S.name}: ${BASE_KO[set.base]} 기준으로, 지금 주가가 맞으려면 현금흐름이 10년간 매년 ${pct(g)} 늘어야 합니다` : `${S.name}: ${BASE_KO[set.base]} 기준으로, 현금흐름이 10년간 매년 ${pct(-g)}씩 줄어도 맞는 주가입니다`,
       ["막대는 방법마다 계산한 주당가치의 낮은 값부터 높은 값까지이고, 흰 점이 가운데 값, 노란 선이 지금 주가입니다.",
        "막대들이 서로 멀리 떨어져 있으면 가정에 따라 답이 크게 달라지는 회사라는 뜻입니다. 예측이나 목표주가가 아닙니다."]));
     now.replaceChildren(
@@ -80,6 +86,7 @@ function stock(arg) {
     if (N > 0 && A > 0 && (N / A >= 2 || N / A <= .5)) w.push(`최근 4개 분기 순이익이 3년 평균의 ${(N / A).toFixed(1)}배입니다. 지금 이익이 이어진다고 볼 때와 평소 수준으로 돌아간다고 볼 때의 답이 크게 다르니, 위의 '이익 기준'을 바꿔 비교해 보세요.`);
     if (N > 0 && A !== null && A <= 0) w.push("3년 평균 순이익은 적자입니다. 최근 이익이 이어질지가 가장 중요한 가정입니다.");
     if (S.debtProxy) w.push("재무제표에 차입금 줄이 따로 없어 금융부채 전체를 빚으로 봤습니다.");
+    if (!S.block && -S.netDebt > S.cap * .2) w.push(`빚을 뺀 현금이 시가총액의 ${pct(-S.netDebt / S.cap, 0)}입니다.${S.deposits ? " 고객이 맡긴 돈은 뺐습니다." : ""} 다른 부채 줄에 고객 돈이 섞여 있으면 주가에 담긴 성장률은 실제보다 낮게 나옵니다.`);
     const bad = S.checks.filter(c => !c.same).length;
     if (bad) w.push(`DART 주요계정과 다른 숫자가 ${bad}개 있습니다. 오른쪽 대조표를 확인하세요.`);
     notes.replaceChildren(w.length ? h("div.helptext", null, h("b", null, "볼 때 주의할 점"), w.map(t => h("div", null, "· " + t))) : "");
@@ -89,7 +96,7 @@ function stock(arg) {
   const years = h("div", null, h("h2", null, "연도별 숫자 (원)"),
     table(["기간", "매출", "영업이익", "순이익(지배)", "잉여현금흐름", "공시일"], [...S.years].reverse().map((y, i) => h("tr" + (i ? "" : ".now-row"), null, h("td", null, y.label), cell(y.revenue), cell(y.oi), cell(y.ni), cell(y.fcf),
       h("td", null, h("a", { href: y.url, target: "_blank", rel: "noopener" }, y.disclosed))))),
-    h("p.sub", null, "공시일을 누르면 DART 원문이 열립니다. 잉여현금흐름은 영업현금흐름에서 설비와 무형자산 투자를 빼고 이자 효과를 되돌린 값입니다."));
+    h("p.sub", null, "공시일을 누르면 DART 원문이 열립니다. 잉여현금흐름은 영업현금흐름에서 설비와 무형자산 투자를 빼고 이자 효과를 되돌린 값입니다. 과거 숫자는 그해에 공시한 값이라 나중에 고쳐 발표한 숫자와 다를 수 있고, 빈칸은 원문에서 찾지 못한 숫자입니다."));
 
   view.replaceChildren(left, h("main", null, pick, head, now, controls, notes, field, grid, years), h("aside", { id: "right" }, ...healthPanel(S), ...bridge(S), ...checkPanel(S), stockFooter()));
   draw();
@@ -106,12 +113,13 @@ function healthPanel(S) {
     ...H.cats.map(c => h("details.cat", null,
       h("summary", null, h("span", null, c.name), h("i.meter", null, h("i", { style: `width:${c.score}%` })), h("b", null, Math.round(c.score))),
       c.items.map(i => h("div.item", null, h("span", null, i.name), h("b", null, val(i)), h("span.sub", null, `업종 가운데 값 ${med(i)} · ${i.n}곳 중 ${i.rank}위${i.high ? "" : " (낮을수록 좋음)"}`))))),
+    S.lender ? h("p.sub", null, "빌린 돈이 자기자본보다 많은 회사입니다. 할부금융 같은 사업이 섞여 있으면 안전성과 현금창출력 점수가 실제보다 낮게 나옵니다.") : null,
     h("p.sub", null, "이름을 누르면 어떤 숫자 때문에 나온 점수인지 보입니다.")];
 }
 
 const bridge = S => [h("h2", null, "시가총액에서 기업가치까지"), table(null, [
-  ["시가총액(우선주 포함)", S.cap], ["+ 빚(차입금, 사채)", S.debt], ["- 현금", -(S.cash ?? 0)], ["- 단기 금융자산", -S.liquid], ["+ 자회사의 외부 주주 몫", S.nci], ["기업가치", S.ev],
-].map(([n, v], i) => h("tr" + (i === 5 ? ".now-row" : ""), null, h("td", null, n), h("td", null, won(v))))),
+  ["시가총액(우선주 포함)", S.cap], ["+ 빚(차입금, 사채)", S.debt], ...(S.deposits ? [["+ 고객이 맡긴 돈", S.deposits]] : []), ["- 현금", -(S.cash ?? 0)], ["- 단기 금융자산", -S.liquid], ["+ 자회사의 외부 주주 몫", S.nci], ["기업가치", S.ev],
+].map(([n, v], i) => h("tr" + (n === "기업가치" ? ".now-row" : ""), null, h("td", null, n), h("td", null, won(v))))),
   h("p.sub", null, h("a", { href: S.url, target: "_blank", rel: "noopener" }, S.report), ` 기준, 주식 수는 ${S.sharesAsOf} 자기주식 제외. 지금 PER ${S.perNow === null ? "적자" : times(S.perNow)}, PBR ${times(S.pbrNow)}.`)];
 
 const checkPanel = S => {

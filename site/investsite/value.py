@@ -68,7 +68,7 @@ def band(series: pd.Series) -> dict | None:
     if len(s) < 250:
         return None
     lo, mid, hi = (float(s.quantile(q)) for q in (0.1, 0.5, 0.9))
-    return {"lo": lo, "mid": mid, "hi": hi, "days": len(s)}
+    return {"lo": lo, "mid": mid, "hi": hi, "days": len(s), "since": f"{s.index[0]:%Y-%m}"}
 
 
 def cagr(first: float, last: float, years: float) -> float | None:

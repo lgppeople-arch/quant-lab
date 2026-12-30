@@ -65,8 +65,11 @@ LIQUID_IDS = {
     "ifrs-full_CurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome",
     "dart_CurrentFinancialAssetDesignationAsAtFairValueThroughProfitOrLoss",
     "ifrs-full_OtherCurrentFinancialAssets",
+    "dart_DueFromBanksAtAmortisedCost",  # 예치금(고객 돈을 따로 맡겨 둔 것 포함)
 }
 LIQUID_NAMES = {"단기금융상품"}
+# 고객이 맡긴 돈(간편결제 잔액 등). 현금에 섞여 있지만 돌려줘야 하므로 빚처럼 더한다.
+CUSTOMER_IDS = {"ifrs-full_CurrentDepositsFromCustomers", "ifrs-full_DepositsFromCustomers"}
 
 
 def _rows(df: pd.DataFrame, sj: tuple[str, ...]) -> pd.DataFrame:
@@ -114,6 +117,12 @@ def _sum_liquid(df: pd.DataFrame) -> float:
     return float(sub.loc[hit, "amount"].sum())
 
 
+def _sum_customer(df: pd.DataFrame) -> float:
+    sub = _rows(df, BS)
+    hit = sub["account_id"].isin(CUSTOMER_IDS) | (_clean(sub["account_nm"]) == "예수부채")
+    return float(sub.loc[hit, "amount"].sum())
+
+
 def _with_ytd(fin: pd.DataFrame) -> pd.DataFrame:
     """분기 손익계산서는 3개월 값(amount)과 누적 값(add_amount)이 따로 온다. 연초부터의 누적을 ytd 로 맞춘다.
     현금흐름표와 사업보고서는 amount 가 이미 누적이다. 반기·3분기 손익에 누적이 없으면 빈칸으로 둔다."""
@@ -128,14 +137,15 @@ def _metrics(g: pd.DataFrame) -> dict:
     m["disclosed_at"], m["rcept_no"] = g["disclosed_at"].max(), g["rcept_no"].max()
     m["debt"], short_debt, m["debt_proxy"] = _sum_debt(g)
     m["liquid_assets"] = _sum_liquid(g)
-    m["net_debt"] = m["debt"] - (m["cash"] if pd.notna(m["cash"]) else 0.0) - m["liquid_assets"]
+    m["customer_deposits"] = _sum_customer(g)
+    m["net_debt"] = m["debt"] + m["customer_deposits"] - (m["cash"] if pd.notna(m["cash"]) else 0.0) - m["liquid_assets"]
     da = pd.Series([m["depreciation"], m["amortisation"]]).abs()
     m["da"] = float(da.sum()) if da.notna().any() else float("nan")
     m["ebitda"] = m["operating_income"] + m["da"] if pd.notna(m["da"]) else float("nan")
     for k in ("capex", "capex_intangible", "interest_paid", "interest_received"):
         m[k] = abs(m[k])  # 회사마다 부호가 달라 절댓값으로 통일
-    # 영업용 순운전자본 ≈ (유동자산 - 현금·금융자산) - (유동부채 - 단기성 차입금)
-    m["nwc"] = (m["current_assets"] - m["cash"] - m["liquid_assets"]) - (m["current_liabilities"] - short_debt)
+    # 영업용 순운전자본 ≈ (유동자산 - 현금·금융자산) - (유동부채 - 단기성 차입금 - 고객이 맡긴 돈)
+    m["nwc"] = (m["current_assets"] - m["cash"] - m["liquid_assets"]) - (m["current_liabilities"] - short_debt - m["customer_deposits"])
     return m
 
 
