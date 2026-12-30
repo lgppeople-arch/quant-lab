@@ -70,9 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     for k, m in payload["summary"].items():
         print(f"  {k:8s} 연수익률 {m['CAGR']:.1%}  최대낙폭 {m['MDD']:.1%}")
     print(f"[신호] {payload['end']} 종가 기준 QQQ 비중 {payload['weight'][-1]:.0%}, 경고 {payload['score'][-1]:g}점")
-    for sig in payload["signals"]:
-        if sig["late"]:
-            print(f"[주의] {sig['name']} 자료는 {sig['late']}부터 있습니다. 그 전에는 경고가 없던 것으로 계산됐습니다.")
+    for gap in payload["gaps"]:
+        print(f"[주의] {gap}")
     print(f"[화면] {page}")
     return 0
 

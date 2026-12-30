@@ -28,6 +28,22 @@ def _records(df: pd.DataFrame) -> dict:
     return {str(i): {c: float(row[c]) for c in METRICS} for i, row in df.iterrows()}
 
 
+def data_gaps(data: MarketData, signals: list[dict], results: list, start) -> list[str]:
+    """성적 숫자를 그대로 믿으면 안 되는 자료 구멍. 성적표 맨 위에 보여 준다."""
+    out = [f"{s['name']} 경고는 자료가 {s['late']}부터만 있어, 그 전 위기 때는 꺼진 채로 계산됐습니다." for s in signals if s["late"]]
+    off = [s["name"] for s in signals if s.get("off")]
+    if off:
+        out.append(f"{', '.join(off)} 신호는 자료가 없어 전체 기간에서 빠져 있습니다.")
+    pre = data.synthetic_mask["KOSPI_INV2X"]
+    if pre.any() and data.prices["KOSPI_INV2X"][pre].nunique() == 1:  # 기초지수를 못 받으면 상장 전 가격이 한 값으로 멈춘다
+        held = {r.name: int((r.weights["KOSPI_INV2X"][pre].loc[start:] > 0).sum()) for r in results}
+        days = ", ".join(f"TAQ {n} {d}일" for n, d in held.items() if d)
+        if days:
+            out.append(f"코스피200 지수를 받지 못해 {pre[pre].index[-1]:%Y-%m-%d}까지의 코스피 인버스 수익률이 0으로 계산됐습니다. "
+                       f"이 기간에 보유한 날: {days}. 그만큼 성적이 실제와 다를 수 있습니다.")
+    return out
+
+
 def signal_history(target: pd.DataFrame, diag: pd.DataFrame, taq: pd.Series, qqq: pd.Series, start) -> list[dict]:
     """목표 비중이 바뀔 때마다 한 줄. 체결 다음 날부터 다음 체결일까지의 QQQ 와 TAQ 수익률을 나란히 둔다."""
     idx = target.index
@@ -94,6 +110,7 @@ def build_payload(data: MarketData, cfg: dict, made_at: str, log: pd.DataFrame |
         "yearly": {str(y): {c: float(v) for c, v in row.items()} for y, row in ctx["yearly"].iterrows()},
         "walkForward": {"rows": _records(ctx["wf_summary"]), "combos": ctx["wf"].n_combos},
         "history": signal_history(target, diag, taq.returns, qqq.returns, start),
+        "gaps": data_gaps(data, signals, ctx["results"], start),
         "live": None if log is None else live_result(data, log, cost_bps(cfg)),
         "assumptions": ctx["assumptions"],
     }

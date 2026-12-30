@@ -277,6 +277,7 @@ function score() {
   const main = h("main", null, h("section.top", null,
     title(head, ["위 차트는 1을 넣었을 때 몇 배가 됐는지, 아래 차트는 그때까지의 최고점에서 얼마나 떨어졌는지입니다.",
       "표의 연수익률과 최대 낙폭은 항상 전체 기간 값이고, 기간 단추는 차트만 확대합니다."]),
+    D.gaps.length ? h("div.helptext", null, h("b", null, "이 성적을 볼 때 주의할 점"), D.gaps.map(g => h("div", null, "· " + g))) : null,
     h("div.bar", null, h("div.legend", null, STRATS.map(([, n, c]) => h("span", null, h("i.l", { style: `background:var(${c})` }), n))), seg(RANGES, "all", zoom)), read, box),
     h("section.hist", null, h("h2", { style: "font-size:16px" }, "신호 전체 이력"),
     h("p", null, `비중을 줄인 ${cut.length}번 중 ${good.length}번(${pct(cut.length ? good.length / cut.length : 0, 0)})은 QQQ보다 나았고 평균 ${signed(avg(good))}p 앞섰습니다. 나머지 ${bad.length}번은 수익을 놓쳐 평균 ${signed(avg(bad))}p 뒤졌습니다.`),

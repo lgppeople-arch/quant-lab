@@ -139,6 +139,15 @@ def test_late_data_is_flagged(market, cfg):
     assert late.pop("hy") == "2011-01-04" and not any(late.values())
 
 
+def test_missing_kospi_index_is_reported(market, cfg):
+    """코스피200 을 못 받으면 상장 전 인버스 수익률이 조용히 0 이 된다. 성적표에 알려야 한다."""
+    m = market.truncate(market.prices.index[-1])
+    assert build_payload(m, cfg, "x")["gaps"] == []
+    m.prices = m.prices.assign(KOSPI_INV2X=10000.0)
+    gaps = build_payload(m, cfg, "x")["gaps"]
+    assert len(gaps) == 1 and "코스피200" in gaps[0] and "TAQ 기존" in gaps[0]
+
+
 def test_page_builds_and_rejects_nan(payload):
     html = build_html(payload)
     assert "/*DATA*/" not in html and "</script><script>alert" not in build_html({**payload, "source": "</script><script>alert"})
