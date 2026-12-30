@@ -29,7 +29,7 @@ inverse_fee_annual: {psq: 0.0095, kospi_inv2x: 0.0064}
 # ── 공통 신호 (기존·보완 버전 동일) ──────────────────────────────────
 common:
   putcall: {window: 5, threshold: 1.0}    # 5일 평균 풋/콜 > 1.0 이면 경고
-  hy: {window: 20, change_bp: 75}         # 하이일드 스프레드 20영업일 +75bp 이상
+  hy: {window: 20, change_bp: 25}         # 신용 스프레드(BAA10Y) 20영업일 +25bp 이상. 근거: docs/data_replacement_note.md
   liquidity: {window_weeks: 13}           # 연준 총자산 13주 감소면 경고
 
 # ── 기존 버전 (동료 리뷰 전) ────────────────────────────────────────

@@ -88,3 +88,14 @@ def test_rate_decomposition(real, infl, exp_nominal, exp_decomp):
                                      "inflation_weight": 0.5})
     assert nominal["flag"].iloc[35] == exp_nominal
     assert decomp["flag"].iloc[35] == exp_decomp
+
+
+def test_credit_spread_flag_catches_exact_threshold(small_market):
+    """1.70 → 1.95 는 정확히 +25bp. 소수 오차로 놓치면 안 된다."""
+    from taq.signals import hy_flag
+
+    idx = small_market.prices.index[:41]
+    m = small_market.truncate(idx[-1])
+    m.macro["BAA10Y"] = pd.DataFrame({"date": idx, "value": [1.70] * 20 + [1.95] * 21, "release_date": idx})
+    flag = hy_flag(m, idx, {"window": 20, "change_bp": 25})
+    assert flag.iloc[20:40].eq(1).all() and flag.iloc[:20].eq(0).all() and flag.iloc[40] == 0

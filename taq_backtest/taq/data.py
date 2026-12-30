@@ -8,7 +8,7 @@
   KOSPI_INV2X               : 원화 가격 (코스피200 선물 인버스 2X)
   USDKRW                    : 원/달러 환율 (1달러당 원)
 매크로(macro): 이름 → DataFrame[date, value, release_date]
-  DGS10, DFII10, T10YIE, BAMLH0A0HYM2, WALCL, DTWEXBGS
+  DGS10, DFII10, T10YIE, BAA10Y, WALCL, DTWEXBGS
   release_date = 그 값을 처음 알 수 있게 된 날. 엔진은 release_date ≤ t 인 값만 t일에 쓴다.
 """
 
@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 PRICE_COLUMNS = ["QQQ", "PSQ", "SGOV", "KOSPI_INV2X", "USDKRW"]
-MACRO_SERIES = ["DGS10", "DFII10", "T10YIE", "BAMLH0A0HYM2", "WALCL", "DTWEXBGS"]
+MACRO_SERIES = ["DGS10", "DFII10", "T10YIE", "BAA10Y", "WALCL", "DTWEXBGS"]
 
 # 실제 상장일. 이전 구간은 일간 수익률로 합성한다.
 LISTING_DATES = {"PSQ": "2006-06-21", "KOSPI_INV2X": "2016-09-22", "SGOV": "2020-05-26"}
@@ -224,7 +224,7 @@ def synthetic_market(start: str = "2005-01-03", end: str = "2025-06-30", seed: i
         "DFII10": daily_macro(real.round(2)),
         "T10YIE": daily_macro(bei.round(2)),
         "DGS10": daily_macro((real + bei).round(2)),
-        "BAMLH0A0HYM2": daily_macro(hy.round(2)),
+        "BAA10Y": daily_macro((hy / 3).round(2)),  # Baa 스프레드는 하이일드의 약 1/3 폭으로 움직인다
         # 수요일 값 → 목요일 발표
         "WALCL": pd.DataFrame({"date": wed, "value": walcl.values, "release_date": wed + pd.Timedelta("1D")}),
         # 주간 발표(다음 월요일)

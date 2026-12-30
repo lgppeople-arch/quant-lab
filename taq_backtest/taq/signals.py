@@ -79,8 +79,10 @@ def rates_flags(data: MarketData, index: pd.DatetimeIndex, p: dict) -> pd.DataFr
 
 
 def hy_flag(data: MarketData, index: pd.DatetimeIndex, p: dict) -> pd.Series:
-    hy = asof(data.macro["BAMLH0A0HYM2"], index)
-    return (_change_bp(hy, p["window"]) >= p["change_bp"]).astype(float)
+    """신용 스프레드 급등. 하이일드(BAMLH0A0HYM2)는 FRED 가 최근 3년치만 줘서 1990년 이전부터 있는 BAA10Y 를 쓴다."""
+    spread = asof(data.macro["BAA10Y"], index)
+    # round: 1.95-1.70 이 24.999…bp 로 계산돼 기준에 딱 걸린 날을 놓치는 것을 막는다
+    return (_change_bp(spread, p["window"]).round(6) >= p["change_bp"]).astype(float)
 
 
 def liquidity_flag(data: MarketData, index: pd.DatetimeIndex, p: dict) -> pd.Series:

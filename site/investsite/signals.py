@@ -43,7 +43,7 @@ def signal_details(data: MarketData, params: dict, diag: pd.DataFrame) -> list[d
         return float(s.iloc[-1] - s.iloc[-1 - lag])
 
     real, infl = change("DFII10", rp["window"]) * 100, change("T10YIE", rp["window"]) * 100
-    hy = change("BAMLH0A0HYM2", hp["window"]) * 100
+    hy = change("BAA10Y", hp["window"]) * 100
     walcl = asof(data.macro["WALCL"], idx)
     assets = walcl.iloc[-1] / walcl.iloc[-1 - lp["window_weeks"] * 5] - 1
     day = f"{end:%Y-%m-%d}"
@@ -65,9 +65,9 @@ def signal_details(data: MarketData, params: dict, diag: pd.DataFrame) -> list[d
                    diag["rates_real"].iloc[-1] > 0],
                   [f"기대인플레이션 {rp['window']}일 변화", f"{infl:+.0f}bp", f"+{rp['inflation_bp']}bp 이상",
                    diag["rates_inflation"].iloc[-1] > 0]]},
-        {"key": "hy", "name": "하이일드 스프레드", "asof": _last_macro_date(data, "BAMLH0A0HYM2", end),
-         "source": "FRED BAMLH0A0HYM2",
-         "help": "신용도가 낮은 회사가 국채보다 얼마나 더 비싼 이자를 내는지입니다. 갑자기 벌어지면 돈이 위험을 피한다는 뜻입니다.",
+        {"key": "hy", "name": "신용 스프레드", "asof": _last_macro_date(data, "BAA10Y", end),
+         "source": "FRED BAA10Y",
+         "help": "신용등급 Baa 회사가 10년 국채보다 얼마나 더 비싼 이자를 내는지입니다. 갑자기 벌어지면 돈이 위험을 피한다는 뜻입니다.",
          "rows": [[f"{hp['window']}일 변화", f"{hy:+.0f}bp", f"+{hp['change_bp']}bp 이상", diag["hy"].iloc[-1] > 0]]},
         {"key": "liquidity", "name": "연준 유동성", "asof": _last_macro_date(data, "WALCL", end), "source": "FRED WALCL",
          "help": "미국 중앙은행이 가진 자산 총액입니다. 줄어들면 시중에서 돈을 거둬들이는 중입니다.",
@@ -82,7 +82,7 @@ def signal_details(data: MarketData, params: dict, diag: pd.DataFrame) -> list[d
         avg = data.putcall.iloc[-pp["window"]:].mean()
         out.append({**pc, "asof": day, "source": "직접 넣은 CSV",
                     "rows": [[f"{pp['window']}일 평균", f"{avg:.2f}", f"{pp['threshold']} 초과", diag["putcall"].iloc[-1] > 0]]})
-    first = {"rates": "DFII10", "hy": "BAMLH0A0HYM2", "liquidity": "WALCL"}
+    first = {"rates": "DFII10", "hy": "BAA10Y", "liquidity": "WALCL"}
     for s in out:
         m = first.get(s["key"])
         known = pd.to_datetime(data.macro[m]["release_date"]) if m else idx

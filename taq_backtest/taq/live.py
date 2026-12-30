@@ -18,9 +18,10 @@ from .config import PROJECT_DIR
 from .data import LISTING_DATES, MACRO_SERIES, MarketData, splice, synthesize_leveraged
 
 YF_TICKERS = {"QQQ": "QQQ", "PSQ": "PSQ", "SGOV": "SGOV", "KOSPI_INV2X": "252670.KS",
-              "KOSPI200": "^KS200", "USDKRW": "KRW=X", "VIX": "^VIX"}
+              "KODEX200": "069500.KS", "KOSPI": "^KS11", "USDKRW": "KRW=X", "VIX": "^VIX"}
 # FRED 빈티지를 쓰지 않을 때의 발표 시차 가정. (data_pipeline 의 fred 모듈은 ALFRED 최초 발표일을 쓴다)
-RELEASE_LAG = {"WALCL": pd.Timedelta("1D"), "DTWEXBGS": pd.Timedelta("7D")}
+RELEASE_LAG = {"WALCL": pd.Timedelta("1D"), "DTWEXBGS": pd.Timedelta("7D"),
+               "BAA10Y": pd.offsets.BDay(2)}
 
 
 def _yf_close(tickers: list[str], start: str, end: str | None) -> pd.DataFrame:
@@ -44,6 +45,15 @@ def _fred(series: str, start: str, key: str) -> pd.DataFrame:
     return df[["date", "value", "release_date"]]
 
 
+def kospi200_level(kodex200: pd.Series, kospi: pd.Series) -> pd.Series:
+    """코스피200 대용 지수(한국 거래일 기준). KODEX 200 ETF 수익률을 쓰고, 없는 날은 코스피 지수로 메운다.
+    Yahoo 의 ^KS200 은 과거 자료가 없고 KODEX 200 은 2009-04 부터 이어지므로 그 전은 코스피 지수가 대신한다."""
+    ks = kospi.dropna()
+    etf = kodex200.reindex(ks.index)
+    ret = (etf / etf.shift(1) - 1).fillna(ks / ks.shift(1) - 1).fillna(0.0)  # 어제나 오늘 값이 비면 코스피로
+    return (1 + ret).cumprod()
+
+
 def load_live(start: str = "2005-01-01", end: str | None = None) -> MarketData:
     load_dotenv(PROJECT_DIR / ".env")
     key = os.environ.get("FRED_API_KEY", "").strip()
@@ -51,11 +61,14 @@ def load_live(start: str = "2005-01-01", end: str | None = None) -> MarketData:
         raise SystemExit("FRED_API_KEY 가 없습니다. taq_backtest/.env 에 적어 주세요(.env.example 참고).")
     raw = _yf_close(list(YF_TICKERS.values()), start, end)
     raw = raw.rename(columns={v: k for k, v in YF_TICKERS.items()})
+    empty = [YF_TICKERS[c] for c in YF_TICKERS if c not in raw or raw[c].notna().sum() < 2]
+    if empty:  # 빈 자료를 수익률 0 으로 계산하고 지나가지 않도록 멈춘다
+        raise SystemExit(f"Yahoo 에서 가격을 받지 못했습니다: {', '.join(empty)}. 잠시 뒤 다시 실행해 주세요.")
     us_days = raw["QQQ"].dropna().index
     px = raw.reindex(us_days).ffill()
 
     qqq_r = px["QQQ"].pct_change()
-    k200_r = px["KOSPI200"].pct_change()
+    k200_r = kospi200_level(raw["KODEX200"], raw["KOSPI"]).reindex(us_days, method="ffill").pct_change()
     tbill = _fred("DTB3", start, key)
     tb = tbill.set_index("date")["value"].reindex(us_days).ffill() / 100 / 252
 
