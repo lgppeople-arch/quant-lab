@@ -34,6 +34,9 @@ function squares(values, W, H) {
   return out;
 }
 
+const ruler = document.createElement("canvas").getContext("2d");
+function textWidth(t) { ruler.font = `700 100px ${getComputedStyle(document.body).fontFamily}`; return ruler.measureText(t).width / 100; }   // 글자 크기 1px 일 때의 폭
+
 function stockList(T) {
   const ok = T.items.filter(x => !x.error), num = new Map(T.items.map((x, i) => [x, i]));
   const g = x => x.implied && x.implied.ttm !== null ? x.implied.ttm : null, hp = x => x.health ? x.health.total : null;
@@ -49,12 +52,13 @@ function stockList(T) {
   function drawTree() {
     const by = [...ok].sort((a, b) => b.cap - a.cap), W = tree.clientWidth, H = tree.clientHeight, G = 3;
     if (!W || !H) return;
-    tree.replaceChildren(...squares(by.map(x => x.cap), W, H).map(([x, y, w, ht], i) => {
+    tree.replaceChildren(...squares(by.map(x => Math.sqrt(x.cap)), W, H).map(([x, y, w, ht], i) => {
       const c = by[i], m = dayMove(c), k = Math.round(Math.min(1, Math.abs(m || 0) / .03) * 62) + (m ? 34 : 0), col = `color-mix(in oklab,var(--${m < 0 ? "down" : "up"}) ${k}%,#262a34)`;
-      const big = Math.max(11, Math.min(46, Math.min((w - 24) / Math.max(c.name.length, 3) * 1.12, ht * .24))), show = w > 40 && ht > 30;
+      const tight = w < 110 || ht < 80, room = w - G - (tight ? 18 : 36), whole = room / textWidth(c.name) * .98;
+      const two = whole < 15 && ht > 76, big = Math.max(11, Math.min(46, two ? Math.min(16, whole * 1.75) : whole, ht * .24)), show = room > 24 && ht > 34;
       return hint(h("button.tile", { type: "button", "aria-pressed": String(c === chosen), "aria-label": `${c.name} ${signed(m, 2)}`, onclick: () => pick(c),
-        style: `left:${x + G / 2}px;top:${y + G / 2}px;width:${w - G}px;height:${ht - G}px;${w < 90 || ht < 70 ? "padding:6px 7px;" : ""}background:radial-gradient(130% 120% at 82% 100%,color-mix(in oklab,${col} 92%,#fff),color-mix(in oklab,${col} 86%,#0a0b12) 45%,color-mix(in oklab,${col} 60%,#0a0b12));` },
-        show ? [h("b", { style: `font-size:${big}px` }, c.name), h("span", { style: `font-size:${Math.max(11, big * .5)}px;font-weight:700;margin-top:${big * .12}px` }, signed(m, 2)), ht > 130 && w > 130 ? h("span", { style: "font-size:13px;opacity:.86;margin-top:5px" }, `${krw(c.price)} · ${won(c.cap)}`) : null] : null),
+        style: `left:${x + G / 2}px;top:${y + G / 2}px;width:${w - G}px;height:${ht - G}px;${tight ? "padding:7px 8px;" : ""}background:radial-gradient(130% 120% at 82% 100%,color-mix(in oklab,${col} 92%,#fff),color-mix(in oklab,${col} 86%,#0a0b12) 45%,color-mix(in oklab,${col} 60%,#0a0b12));` },
+        show ? [h("b", { style: `font-size:${big}px${two ? ";white-space:normal;word-break:break-all" : ""}` }, c.name), h("span", { style: `font-size:${Math.max(11, big * .5)}px;font-weight:700;margin-top:${big * .12}px` }, signed(m, 2)), ht > 130 && w > 130 ? h("span", { style: "font-size:13px;opacity:.86;margin-top:5px" }, `${krw(c.price)} · ${won(c.cap)}`) : null] : null),
         () => [c.name, `${krw(c.price)} (${signed(m, 2)})`, `시가총액 ${won(c.cap)}`]);
     }));
   }
@@ -67,7 +71,7 @@ function stockList(T) {
       h("td", null, spark(yearClose(x), { w: 92, h: 32, color: tint(yearClose(x)) })),
       h("td", null, h("b", null, krw(x.price)), h("div", { class: tone(dayMove(x)), style: "font-size:12.5px" }, signed(dayMove(x), 2))),
       h("td", null, won(x.cap)),
-      h("td", { style: "width:150px" }, g(x) === null ? h("span.sub", null, x.block ? "계산 안 함" : "없음") : h("div", { style: "display:grid;grid-template-columns:1fr 52px;gap:8px;align-items:center" }, diverge(g(x), most), h("b", null, signed(g(x))))),
+      h("td", { style: "width:150px" }, g(x) === null ? h("span.sub", null, x.block ? "계산 안 함" : "구할 수 없음") : h("div", { style: "display:grid;grid-template-columns:1fr 52px;gap:8px;align-items:center" }, diverge(g(x), most), h("b", null, signed(g(x))))),
       h("td", { style: "width:96px" }, inBand(place5(x.per, x.perNow))),
       h("td", { style: "width:112px" }, hp(x) === null ? h("span.sub", null, "없음") : h("div", { style: "display:grid;grid-template-columns:1fr 26px;gap:8px;align-items:center" }, h("span.meter", null, h("i", { style: `width:${hp(x)}%` })), h("b", null, Math.round(hp(x))))))), { class: "big list2" }),
       T.items.length > ok.length ? h("p.sub", null, T.items.filter(x => x.error).map(x => `${x.name}: ${x.error}`).join(" ")) : "");
@@ -87,8 +91,8 @@ function stockList(T) {
     side.scrollTop = 0;
   }
   const main = h("main", null, tree, h("section.card.listcard.scrolls", null,
-    h("div.bar", null, seg(Object.entries(SORT).map(([k, v]) => [k, v[0]]), sort, k => { sort = k; drawTable(); }, "순서"), h("span.sub", null, "지도 칸의 넓이는 시가총액, 색은 하루 등락입니다")), list,
-    h("p.sub", { style: "padding:0 4px" }, "성장률은 낮다고 좋은 회사라는 뜻이 아니라, 지금 주가가 바라는 정도입니다. PER 위치의 왼쪽 끝은 과거 PER의 아래 10% 지점, 오른쪽 끝은 위 10% 지점이고, 그 밖이면 끝에 붙습니다.")));
+    h("div.bar", null, seg(Object.entries(SORT).map(([k, v]) => [k, v[0]]), sort, k => { sort = k; drawTable(); }, "순서"), h("span.sub", null, "칸이 클수록 시가총액이 큰 회사, 색은 하루 등락")), list,
+    h("p.sub", { style: "padding:0 4px" }, "지도 칸의 넓이는 작은 회사도 보이도록 차이를 줄여(제곱근) 그렸습니다. 성장률은 낮다고 좋은 회사라는 뜻이 아니라, 지금 주가가 바라는 정도입니다. PER 위치의 왼쪽 끝은 과거 PER의 아래 10% 지점, 오른쪽 끝은 위 10% 지점이고, 그 밖이면 끝에 붙습니다.")));
   view.className = "stock";
   view.replaceChildren(main, side);
   drawTable(); drawSide(); drawTree();
@@ -152,12 +156,12 @@ function stockOne(T, S) {
   function draw() {
     const b = S.base[set.base], g = S.block ? null : Value.implied(S.ev, b.fcf, set.r, set.gt), other = set.base === "ttm" ? "avg" : "ttm";
     const g2 = S.block ? null : Value.implied(S.ev, S.base[other].fcf, set.r, set.gt);
-    const other3 = (name, v, sub) => h("div", null, h("span", null, name), h("b", { class: tone(v) }, v === null ? "없음" : signed(v)), h("span.sub", null, sub));
+    const other3 = (name, v, sub) => h("div", null, h("span", null, name), h("b", { class: tone(v) }, v === null ? (S.block ? "계산 안 함" : "없음") : signed(v)), h("span.sub", null, sub));
     head.replaceChildren(
       h("div.who", null, badge(S.name, nth, "l"), h("div", null, h("b", { style: "font-size:23px" }, S.name), h("span.sub", null, `${S.code} · ${S.industry}`))),
       h("div", { style: "display:flex;align-items:baseline;gap:9px;margin-top:10px" }, h("b", { style: "font-size:18px" }, krw(S.price)), move("b", dayMove(S), 2), h("span.sub", null, `${S.day} 종가`)),
-      h("div.hero.pos", null, ...(g === null ? ["없음"] : [(g > 0 ? "+" : "") + (g * 100).toFixed(1).replace(/^-0\.0$/, "0.0"), h("small", null, "%")])),
-      ...title(g === null ? "이 기준으로는 주가에 담긴 성장률을 구할 수 없습니다"
+      h("div.hero.pos", g === null ? { style: "font-size:44px;margin-block:20px 12px" } : null, ...(g === null ? [S.block ? "계산 안 함" : "구할 수 없음"] : [(g > 0 ? "+" : "") + (g * 100).toFixed(1).replace(/^-0\.0$/, "0.0"), h("small", null, "%")])),
+      ...title(g === null ? S.block || `${BASE_KO[set.base]} 잉여현금흐름이 적자라 주가에 담긴 성장률을 구할 수 없습니다`
         : g >= 0 ? `${BASE_KO[set.base]} 기준으로, 지금 주가가 맞으려면 현금흐름이 10년간 매년 ${pct(g)} 늘어야 합니다` : `${BASE_KO[set.base]} 기준으로, 현금흐름이 10년간 매년 ${pct(-g)}씩 줄어도 맞는 주가입니다`,
         ["큰 숫자가 주가에 담긴 성장률입니다. 아래 막대는 방법마다 계산한 주당가치의 낮은 값부터 높은 값까지이고, 흰 점이 가운데 값, 노란 선이 지금 주가입니다.",
          "막대들이 서로 멀리 떨어져 있으면 가정에 따라 답이 크게 달라지는 회사라는 뜻입니다. 예측이나 목표주가가 아닙니다."]),

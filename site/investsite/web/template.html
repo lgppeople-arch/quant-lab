@@ -113,7 +113,7 @@ details summary{cursor:pointer}
 .months .row{display:flex;gap:3px;height:74px;align-items:stretch}.months button{flex:1;display:flex;flex-direction:column;gap:4px;justify-content:flex-end;border-radius:8px;padding:3px 2px 1px}
 .months .col{flex:1;display:flex;flex-direction:column;gap:2px;opacity:.62}.months .col i{border-radius:3px;display:block}.months button:hover .col{opacity:1}
 .months [aria-pressed=true]{background:#e9edf6}.months [aria-pressed=true] .col{opacity:1}.months [aria-pressed=true] span{color:#0a0c12;font-weight:800}
-.months span{font-size:11px;color:var(--sub);text-align:center;white-space:nowrap;height:15px;overflow:visible}
+.months button:not([aria-pressed=true]) .q{visibility:hidden}.months span{font-size:11px;color:var(--sub);text-align:center;white-space:nowrap;height:15px;overflow:visible}
 .step{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.step div{border-radius:11px;padding:8px 4px 7px;text-align:center;background:rgba(255,255,255,.045);color:var(--sub);font-size:11.5px}.step b{display:block;font-size:15px}.step i{display:block;height:5px;border-radius:9px;margin:0 7px 6px}.step .lit{background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 0 0 0 1px #ffffff38}
 
 /* 성적표 */
@@ -146,6 +146,7 @@ details summary{cursor:pointer}
 .tile:hover,.tile[aria-pressed=true]{outline:2px solid #ffffffb0;outline-offset:-2px;z-index:2}.tile b{display:block;letter-spacing:-.04em;white-space:nowrap}.tile span{display:block;white-space:nowrap}
 .listcard{padding:12px 14px;flex:0 1 auto;min-height:170px}
 .listcard .bar{padding:0 4px 8px}
+.listcard .scroll{overflow:visible}.listcard .big thead th{top:-12px}.top1 .who .sub{max-width:none;white-space:normal}
 .pickstock{display:none}
 .stock.one .pick{grid-template-columns:28px minmax(0,1fr) auto;gap:0 10px;padding:8px}.stock.one .pick[aria-pressed=true]{background:var(--row);box-shadow:none}
 .top1{display:grid;grid-template-columns:minmax(300px,43%) minmax(0,1fr);gap:18px;padding:20px}
@@ -163,7 +164,7 @@ details summary{cursor:pointer}
 .range{position:absolute;top:50%;height:22px;margin-top:-11px;background:linear-gradient(90deg,#223c69,#4693fc);border-radius:9px;box-shadow:0 0 22px rgba(70,147,252,.35)}
 .mid{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #10131b,0 0 16px #fff}
 .price{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
-.over{position:absolute;right:4px;top:50%;margin-top:-10px;font-weight:700;font-size:12.5px;background:#10131be0;border-radius:99px;padding:0 8px}
+.over{position:absolute;right:4px;top:0;line-height:20px;font-weight:700;font-size:12.5px;background:#10131be0;border-radius:99px;padding:0 8px}
 .nums{text-align:right}.why{grid-column:2/-1;padding:10px 0;font-size:13px!important}
 .half{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:14px;margin-top:14px;align-items:start}
 .heat th,.heat td{padding-inline:5px}.heat td{border:2px solid transparent;background-clip:padding-box;border-radius:10px;text-align:center;font-weight:700}.heat td:first-child{text-align:left;font-weight:500;color:var(--sub)}.heat .me{outline:2px solid #fff;outline-offset:-3px}
@@ -181,7 +182,7 @@ details summary{cursor:pointer}
  .scrolls{overflow:visible}main{order:-1}.market main{padding-top:6px}.market #chart{height:min(48vh,380px);flex:none}
  .flow{display:flex;flex-direction:column}.flow #chart{height:360px}.flow #wires{display:none}.stock main,.stock main.scrolls{display:block}.tree{height:340px;margin-bottom:14px}
  .stock.one #left{order:3}.stock.one #right{order:2}.pickstock{display:block;width:100%;background:var(--pill);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
- .seg button{padding:9px 14px}.pick{padding-block:12px}.hist .scroll{max-height:none}.hist h2{flex-wrap:wrap}.hist h2 .sub{margin-left:0}.warn{margin-top:10px}
+ .listcard .scroll{overflow-x:auto}.seg button{padding:9px 14px}.pick{padding-block:12px}.hist .scroll{max-height:none}.hist h2{flex-wrap:wrap}.hist h2 .sub{margin-left:0}.warn{margin-top:10px}
 }
 @media(max-width:600px){
  #sample{margin-inline:14px}#find{width:auto;flex:1}#colors{max-width:104px}.hero,.top1 .hero{font-size:62px}.card{padding:15px;border-radius:18px}

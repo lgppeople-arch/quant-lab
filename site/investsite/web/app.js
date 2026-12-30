@@ -82,7 +82,7 @@ let chart = null;
 function makeChart(box, log = true) {
   chart = LC.createChart(box, {
     autoSize: true,
-    layout: { background: { color: "transparent" }, textColor: css("--dim"), fontSize: 12, fontFamily: getComputedStyle(document.body).fontFamily,
+    layout: { background: { color: "transparent" }, textColor: css("--dim"), attributionLogo: false, fontSize: 12, fontFamily: getComputedStyle(document.body).fontFamily,
               panes: { separatorColor: "rgba(255,255,255,.07)", enableResize: false } },
     grid: { vertLines: { visible: false }, horzLines: { color: "rgba(255,255,255,.035)" } },
     rightPriceScale: { borderVisible: false, mode: log ? LC.PriceScaleMode.Logarithmic : LC.PriceScaleMode.Normal },
@@ -279,7 +279,7 @@ function market() {
     const avg = m.sum / (m.b - m.a + 1), mm = Number(m.m.slice(5)), year = !i || mm === 1;
     return hint(h("button", { type: "button", "data-m": m.m, "aria-pressed": String(i === all.length - 1), "aria-label": `${m.m} 평균 비중 ${wpct(avg)}`, onclick: () => jump(m) },
       h("div.col", null, avg < .995 ? h("i", { style: `flex:${1 - avg};background:var(--gold);box-shadow:0 0 10px var(--gold)` }) : null, h("i", { style: `flex:${avg};background:linear-gradient(#5f9df5,#2b5087)` })),
-      h("span", null, year ? `’${m.m.slice(2, 4)}` : count > 20 && mm % 3 !== 1 ? "" : mm)), () => [m.m.replace("-", "년 ") + "월", `평균 QQQ 비중 ${wpct(avg)}`, `QQQ ${signed(D.qqq[m.b] / D.qqq[Math.max(m.a - 1, 0)] - 1)}`]);
+      h("span" + (!year && count > 20 && mm % 3 !== 1 ? ".q" : ""), null, year ? `’${m.m.slice(2, 4)}` : mm)), () => [m.m.replace("-", "년 ") + "월", `평균 QQQ 비중 ${wpct(avg)}`, `QQQ ${signed(D.qqq[m.b] / D.qqq[Math.max(m.a - 1, 0)] - 1)}`]);
   }));
 
   const rest = [cash > .001 ? `초단기 미국채(SGOV) ${wpct(cash)}` : null, D.inverse > 0 ? `인버스 ${wpct(D.inverse)}` : null].filter(Boolean).join(", ");
@@ -448,7 +448,7 @@ function score() {
   for (const [k, , c] of [...STRATS].reverse()) lines[k] = [glowLine(D.nav[k], css(c), { area: 0, side: "left", format: v => v.toFixed(v < 10 ? 1 : 0) + "배" }), glowLine(D.dd[k], css(c), { area: 0, pane: 1, side: "left", format: v => pct(v, 0) })];
   chart.panes()[0].setStretchFactor(3); chart.panes()[1].setStretchFactor(1);
   chart.applyOptions({ rightPriceScale: { visible: false }, leftPriceScale: { visible: true, borderVisible: false } });
-  chart.priceScale("left", 0).applyOptions({ mode: LC.PriceScaleMode.Logarithmic, scaleMargins: { top: .05, bottom: .06 } });
+  chart.priceScale("left", 0).applyOptions({ mode: LC.PriceScaleMode.Logarithmic, scaleMargins: { top: .09, bottom: .06 } });
   chart.priceScale("left", 1).applyOptions({ scaleMargins: { top: .06, bottom: .06 }, mode: LC.PriceScaleMode.Normal, borderVisible: false });
   chart.subscribeCrosshairMove(p => showDay(p.time ? indexOf.get(p.time) : span[1]));
   chart.timeScale().subscribeVisibleLogicalRangeChange(() => { span = shown(); place(); paint(); requestAnimationFrame(wire); });
