@@ -19,6 +19,7 @@ from taq.config import load_config
 from .build import build_html
 from .payload import build_payload
 from .record import append_signal
+from .stocks import load_stock_config, stocks_payload
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 LOG = PROJECT_DIR / "data" / "signal_log.csv"
@@ -30,6 +31,37 @@ def last_closed_end(now: datetime) -> str:
     ny = now.astimezone(ZoneInfo("America/New_York"))
     closed = ny.hour >= 17
     return f"{(ny + timedelta(days=1 if closed else 0)):%Y-%m-%d}"
+
+
+def build_stocks(now: datetime) -> dict:
+    """종목 화면 데이터. 실패해도 시장 화면은 나와야 하므로 이유만 남기고 넘어간다.
+    오류 글에 인증키가 든 주소가 섞일 수 있어 종류만 출력한다."""
+    import requests
+    from qdata.config import MissingApiKeyError
+    from qdata.dart import DartError
+
+    from .stocks_live import load_stocks
+
+    cfg = load_stock_config()
+    try:
+        return stocks_payload(load_stocks(cfg, now), cfg, sample=False)
+    except MissingApiKeyError:
+        why = "DART_API_KEY 가 없습니다. taq_backtest/.env 에 적어 주세요."
+    except (requests.RequestException, DartError, RuntimeError, ValueError) as e:
+        why = f"종목 자료를 받지 못했습니다({type(e).__name__}). 잠시 뒤 다시 실행해 주세요."
+    print(f"[주의] {why}")
+    return {"error": why}
+
+
+def print_stocks(stocks: dict) -> None:
+    pct = lambda v: "계산 안 함" if v is None else f"{v:+.1%}"
+    for s in stocks.get("items", []):
+        if "error" in s:
+            print(f"  {s['name']}: {s['error']}")
+            continue
+        same = sum(c["same"] for c in s["checks"])
+        print(f"  {s['name']}: {s['price']:,.0f}원, 주가에 담긴 성장률 {pct(s['implied']['ttm'])}(최근 4분기 기준) / {pct(s['implied']['avg'])}(3년 평균 기준), "
+              f"체력 {'없음' if s['health'] is None else s['health']['total']}, DART 대조 {same}/{len(s['checks'])}")
 
 
 def write_outputs(payload: dict, name: str, out_dir: Path) -> Path:
@@ -54,7 +86,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "sample":
         from taq.data import synthetic_market
 
+        from .stocks_sample import sample_stocks
+
         data, log, name = synthetic_market(), None, "site_sample"
+        stocks = stocks_payload(sample_stocks(), load_stock_config(), sample=True)
     else:
         from taq.live import load_live
 
@@ -63,8 +98,10 @@ def main(argv: list[str] | None = None) -> int:
         if not args.end:
             taq = run_version(data, cfg, "improved")
             log = append_signal(LOG, taq.target, taq.diag["score"], now)
+        stocks = {"error": "대조용 화면에는 종목을 넣지 않습니다."} if args.end else build_stocks(now)
 
     payload = build_payload(data, cfg, f"{now:%Y-%m-%d %H:%M}", log)
+    payload["stocks"] = stocks
     page = write_outputs(payload, name, args.out)
     print(f"[데이터] {payload['source']}  {payload['start']} ~ {payload['end']}")
     for k, m in payload["summary"].items():
@@ -72,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[신호] {payload['end']} 종가 기준 QQQ 비중 {payload['weight'][-1]:.0%}, 경고 {payload['score'][-1]:g}점")
     for gap in payload["gaps"]:
         print(f"[주의] {gap}")
+    print("[종목 요약]")
+    print_stocks(stocks)
     print(f"[화면] {page}")
     return 0
 

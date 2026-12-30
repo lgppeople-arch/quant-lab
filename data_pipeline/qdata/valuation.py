@@ -88,7 +88,7 @@ def derive_inputs(metrics: pd.DataFrame, shares: float, overrides: dict | None =
         years=int(o.get("years", 5)),
         base_nwc=float(last["nwc"]) if pd.notna(last["nwc"]) else None,
     )
-    rows.append(("순차입금(원)", inp.net_debt, f"DART FY{metrics.index[-1]} (차입금+사채-현금, 리스부채 제외)"))
+    rows.append(("순차입금(원)", inp.net_debt, f"DART FY{metrics.index[-1]} (차입금+사채-현금-단기금융자산, 리스부채 제외)"))
     rows.append(("주식수", inp.shares, "KRX 상장주식수(기준일)"))
     table = pd.DataFrame(rows, columns=["항목", "값", "근거"])
     return inp, table

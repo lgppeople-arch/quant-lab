@@ -188,6 +188,86 @@ def fetch_financials_range(
     return pd.concat(frames, ignore_index=True)
 
 
+# ---------------------------------------------------------------- 주식 수
+SHARE_COLUMNS = ["corp_code", "bsns_year", "report", "common", "preferred", "as_of", "disclosed_at"]
+
+
+def parse_shares(payload: dict, year: int, report: str) -> pd.DataFrame:
+    """stockTotqySttus.json(주식의 총수 현황) → 한 줄. 자기주식을 뺀 유통주식 수를 보통주와 우선주로 나눈다."""
+    status = str(payload.get("status", ""))
+    if status == NO_DATA:
+        return pd.DataFrame(columns=SHARE_COLUMNS)
+    if status != OK:
+        raise DartError(f"주식 총수 조회 오류 {status}: {payload.get('message', '')}")
+    out, last = {"common": float("nan"), "preferred": 0.0}, None
+    for row in payload.get("list", []):
+        kind = str(row.get("se") or "").replace(" ", "")
+        n = _to_number(row.get("distb_stock_co"))
+        if pd.isna(n):  # 유통주식 수가 비었으면 발행주식 - 자기주식
+            own = _to_number(row.get("tesstk_co"))
+            n = _to_number(row.get("istc_totqy")) - (0.0 if pd.isna(own) else own)
+        if pd.isna(n):
+            continue
+        if kind.startswith(("보통주", "의결권있는")):
+            out["common"], last = n, row
+        elif kind.startswith(("우선주", "종류주", "의결권없는")):
+            out["preferred"] += n
+    if last is None:
+        return pd.DataFrame(columns=SHARE_COLUMNS)
+    return pd.DataFrame([{
+        "corp_code": last["corp_code"], "bsns_year": year, "report": report, **out,
+        "as_of": pd.to_datetime(last.get("stlm_dt"), errors="coerce"),
+        "disclosed_at": pd.to_datetime(str(last["rcept_no"])[:8], format="%Y%m%d"),
+    }])[SHARE_COLUMNS]
+
+
+def fetch_shares(corp_code: str, year: int, report: str = "FY", *, refresh: bool = False) -> pd.DataFrame:
+    """그 보고서 기준일의 유통주식 수(보통주, 우선주). 1분기·3분기 보고서에는 값이 비어 있어 FY 와 H1 만 쓸모 있다."""
+    key = f"shares_{corp_code}_{year}_{report}"
+    cached = None if refresh else cache.read("dart", key)
+    if cached is not None:
+        return cached
+    params = {"corp_code": corp_code, "bsns_year": str(year), "reprt_code": REPORT_CODES[report]}
+    df = parse_shares(_request("stockTotqySttus.json", params).json(), year, report)
+    if not df.empty:
+        cache.write("dart", key, df)
+    return df
+
+
+# ---------------------------------------------------------------- 주요계정(대조용)
+KEY_ACCOUNTS = {
+    "revenue": ("매출액", "수익", "영업수익"), "operating_income": ("영업이익",), "net_income": ("당기순이익",),
+    "total_assets": ("자산총계",), "total_liabilities": ("부채총계",), "total_equity": ("자본총계",),
+    "current_assets": ("유동자산",), "current_liabilities": ("유동부채",),
+}
+
+
+def parse_key_accounts(payload: dict, fs_div: str = "CFS") -> dict[str, float]:
+    """fnlttSinglAcnt.json(단일회사 주요계정) → {지표: 연초부터의 누적 또는 시점 값}."""
+    status = str(payload.get("status", ""))
+    if status == NO_DATA:
+        return {}
+    if status != OK:
+        raise DartError(f"주요계정 조회 오류 {status}: {payload.get('message', '')}")
+    out: dict[str, float] = {}
+    for row in payload.get("list", []):
+        if row.get("fs_div") != fs_div:
+            continue
+        name = str(row.get("account_nm") or "").replace(" ", "").split("(")[0]
+        value = _to_number(row.get("thstrm_add_amount"))
+        value = _to_number(row.get("thstrm_amount")) if pd.isna(value) else value
+        for key, names in KEY_ACCOUNTS.items():
+            if name in names and key not in out and pd.notna(value):
+                out[key] = value
+    return out
+
+
+def fetch_key_accounts(corp_code: str, year: int, report: str = "FY", fs_div: str = "CFS") -> dict[str, float]:
+    """전체 재무제표에서 고른 숫자를 대조할 때 쓰는 DART 의 다른 창구. 캐시하지 않고 매번 새로 받는다."""
+    params = {"corp_code": corp_code, "bsns_year": str(year), "reprt_code": REPORT_CODES[report], "fs_div": fs_div}
+    return parse_key_accounts(_request("fnlttSinglAcnt.json", params).json(), fs_div)
+
+
 def default_years(n: int = 5, today: date | None = None) -> list[int]:
     """최근 n개 사업연도(올해 제외)."""
     t = today or date.today()
