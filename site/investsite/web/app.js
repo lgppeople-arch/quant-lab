@@ -300,22 +300,25 @@ function score() {
   showDay(LAST); select("보완"); zoom("all");
 }
 
+/*STOCK*/
+
 // ---------------------------------------------------------------- 메뉴
 const soon = (step, what, link) => () => view.replaceChildren(h("div.soonbox", null, h("h1", null, "아직 만들지 않은 화면입니다"), h("p.sub", null, `${step}단계에서 만듭니다: ${what}`), link));
 const PAGES = [
   ["today", "오늘", soon("다른 화면이 갖춰진 다음 ", "시장, 업종, 내 종목에서 오늘 볼 것만 모은 첫 화면")],
   ["market", "시장", market],
   ["industry", "산업", soon(3, "수출 지도, 업종 히트맵, 실적 반응 지도", h("p", null, h("a", { href: "https://claude.ai/artifact/LwKfChTo5zBTX9VpGRhwAv", target: "_blank", rel: "noopener" }, "먼저 만든 수출 지도 보기(예시 데이터)")))],
-  ["stock", "종목", soon(2, "역산 DCF 가치평가, 종목 체력 점수")],
+  ["stock", "종목", stock],
   ["mine", "내 투자", soon(5, "산 이유와 결과 기록, 같은 돈으로 지수를 샀을 때와 비교")],
   ["score", "성적표", score],
 ];
 function route() {
-  const [id, , draw] = PAGES.find(p => "#" + p[0] === location.hash) || PAGES[1];
+  const [want, arg] = location.hash.slice(1).split("/");   // 예: #stock/005930
+  const [id, , draw] = PAGES.find(p => p[0] === want) || PAGES[1];
   if (chart) { chart.remove(); chart = null; }
-  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n, f]) => h("a" + (f === market || f === score ? "" : ".soon"), { href: "#" + k, "aria-current": k === id && "page" }, n)));
+  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n, f]) => h("a" + ([market, stock, score].includes(f) ? "" : ".soon"), { href: "#" + k, "aria-current": k === id && "page" }, n)));
   view.className = "";
-  draw();
+  draw(arg);
   scrollTo(0, 0);
 }
 const colors = document.getElementById("colors");

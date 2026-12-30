@@ -21,8 +21,8 @@ HISTORY = 7  # 올해 포함. PER·PBR 5년 범위의 첫날에 필요한 '최�
 
 def parse_kind(text: str) -> pd.DataFrame:
     """KIND 상장법인목록(HTML 표) → code, name, market, industry, fiscal."""
-    rows = [[html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
-            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S)]
+    rows = [[html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.DOTALL)]
+            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.DOTALL)]
     if len(rows) < 2 or not {"회사명", "종목코드", "업종"} <= set(rows[0]):
         raise ValueError("KIND 상장법인목록의 형식이 바뀌었습니다.")
     df = pd.DataFrame([r for r in rows[1:] if len(r) == len(rows[0])], columns=rows[0])

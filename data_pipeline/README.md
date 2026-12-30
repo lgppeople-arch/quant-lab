@@ -4,7 +4,8 @@
 
 | 하는 일 | 자료 | 파일 |
 |---|---|---|
-| 기업 고유번호, 재무제표(연간·분기, 연결·별도) | OpenDART | `qdata/dart.py` |
+| 기업 고유번호, 재무제표(연간·분기, 연결·별도), 유통주식 수, 주요계정(대조용) | OpenDART | `qdata/dart.py` |
+| 연도별 핵심 숫자, 최근 4개 분기 합계 | — | `qdata/financials.py` |
 | 주가·시가총액·상장주식수·PER·PBR 일별 | KRX (pykrx) | `qdata/krx.py` |
 | 기준금리, 국고채 3년·10년, 원/달러 | 한국은행 ECOS | `qdata/ecos.py` |
 | DGS10, DFII10, T10YIE, BAMLH0A0HYM2, VIXCLS, WALCL, DTWEXBGS | FRED | `qdata/fred.py` |

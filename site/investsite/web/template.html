@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>투자 분석</title>
-<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표를 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 어두운 배경.">
+<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표, 한국 종목 가치평가를 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 종목 화면은 역산 DCF, RIM, PER·PBR 범위 위에 지금 주가를 표시하고 업종 안의 체력 점수를 보여 준다. 어두운 배경.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -69,14 +69,35 @@ td.w,th.w{white-space:normal;text-align:left;word-break:keep-all}
 .more{display:block;margin:10px auto;padding:9px 20px;background:#1a2542;border-radius:99px}
 footer{font-size:12px;color:var(--sub);margin-top:20px;line-height:1.6}footer a,.soonbox a{color:#a9bdf5}
 .soonbox{grid-column:1/-1;padding:12vh 24px;text-align:center}
+.stock main{display:block}
+.controls{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;margin:4px 0 14px}
+.controls>div>.sub{display:block;margin-bottom:3px}
+.slide{display:grid;gap:4px;font-size:13px;color:var(--sub);width:152px;white-space:nowrap}.pickstock{display:none}.slide output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.slide input{width:100%;accent-color:var(--blue);height:22px;margin:0}
+.field{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 12px}
+.fr{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:16px;align-items:center;min-height:62px}
+.fr+.fr{border-top:1px solid #141d33}.fr .sub{display:block;font-size:12px;line-height:1.4}
+.fh{min-height:26px;font-size:12px}.fh+.fr{border-top:0}.fh .track b{position:absolute;bottom:0;color:var(--w20);white-space:nowrap}
+.track{position:relative;align-self:stretch}
+.range{position:absolute;top:50%;height:18px;margin-top:-9px;background:#3d5590;border-radius:4px}
+.mid{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--panel)}
+.price{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--w20)}
+.over{position:absolute;right:4px;top:50%;margin-top:-11px;font-weight:700}
+.nums{text-align:right;font-variant-numeric:tabular-nums}.why{grid-column:2/-1;padding:10px 0;font-size:13px!important}
+.cat{border-top:1px solid #141d33}.cat summary{display:grid;grid-template-columns:78px 1fr 30px;gap:10px;align-items:center;padding:10px 0;cursor:pointer}
+.cat summary b{text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:4px;background:#18223c;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.item{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:6px 0 8px 10px;font-size:13px}.item .sub{grid-column:1/-1;font-size:12px}
+td a,p a{color:#a9bdf5}
 @media(max-width:1080px){
  html,body{height:auto}body{overflow:auto;display:block}
  #view{display:flex;flex-direction:column}main{order:1;overflow:visible;padding:14px}#left{order:2}#right{order:3}
  aside{border:0!important;border-top:1px solid var(--line)!important;overflow:visible}
  #chart{height:min(56vh,420px);flex:none}.score main{display:contents}.top{order:1;padding:14px}.hist{order:3;padding:0 14px 14px;border-top:1px solid var(--line)}.score #right{order:4}.score #chart{height:min(70vh,520px)}
+ .pickstock{display:block;width:100%;background:#111a2e;border-radius:8px;padding:11px 12px;margin-bottom:12px;font-weight:600}
  .pick{padding-block:12px}nav a{padding-block:10px}.seg button{padding:9px 12px}
 }
-@media(max-width:600px){header{padding:8px 10px}nav{order:3;width:100%}h1{font-size:18px}.lamps span{width:38px}.now{gap:12px 22px}}
+@media(max-width:600px){.fr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0}.fr>.track{grid-column:1/-1;grid-row:2;height:34px}.fh{padding:0}.fh>.track{height:20px;grid-row:1}.fr>.why{grid-column:1/-1;padding:2px 0}.slide{width:calc(50% - 10px)}header{padding:8px 10px}nav{order:3;width:100%}h1{font-size:18px}.lamps span{width:38px}.now{gap:12px 22px}}
 </style>
 </head>
 <body>
@@ -85,10 +106,11 @@ footer{font-size:12px;color:var(--sub);margin-top:20px;line-height:1.6}footer a,
  <nav id="nav" aria-label="메뉴"></nav>
  <select id="colors" aria-label="오름과 내림 색"><option value="kr">색: 한국식</option><option value="us">색: 미국식</option><option value="cvd">색: 색약 배려</option></select>
 </header>
-<div id="sample" hidden>예시 데이터입니다. 가짜 시장으로 계산한 값이라 실제 시장 상태도, TAQ의 실제 성적도 아닙니다.</div>
+<div id="sample" hidden>예시 데이터입니다. 가짜 시장과 가짜 회사로 계산한 값이라 실제 시장 상태도, 실제 회사도, TAQ의 실제 성적도 아닙니다.</div>
 <div id="view"></div>
 <script>/*VENDOR*/</script>
 <script>/*DATA*/</script>
+<script>/*VALUE*/</script>
 <script>/*APP*/</script>
 </body>
 </html>
