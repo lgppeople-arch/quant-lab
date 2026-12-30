@@ -8,6 +8,7 @@ from taq.data import MarketData, asof
 
 STATES = ["상승 추세", "상승 둔화", "조정", "반등 시도"]
 FORWARD_DAYS = 20
+SPARK_DAYS = 252     # 신호 옆 작은 차트에 그릴 기간(거래일)
 
 
 def trend_state(close: pd.Series, short: int = 20, long: int = 200) -> pd.Series:
@@ -89,6 +90,30 @@ def signal_details(data: MarketData, params: dict, diag: pd.DataFrame) -> list[d
         s["since"] = f"{known.min():%Y-%m-%d}"
         s["rows"] = [[*r[:3], bool(r[3])] for r in s["rows"]]
     return out
+
+
+def signal_sparks(data: MarketData, params: dict) -> dict[str, dict]:
+    """신호마다 최근 1년의 값과 경고 기준선. 마지막 값은 signal_details 의 첫 줄 숫자와 같다."""
+    idx = data.prices.index
+    close = data.prices["QQQ"]
+    ma, vp, rp, hp, lp, pp = (params[k] for k in ("ma", "vix", "rates", "hy", "liquidity", "putcall"))
+    macro = lambda name: asof(data.macro[name], idx)
+    walcl = macro("WALCL")
+    out = {
+        "vix": (data.vix, vp["stress_floor"], "공포지수", "", 1),
+        "ma": ((close / close.rolling(ma["window"]).mean() - 1) * 100, -ma["buffer"] * 100, f"{ma['window']}일 평균과의 차이", "%", 1),
+        "rates": (macro("DFII10").diff(rp["window"]) * 100, rp["real_bp"], f"실질금리 {rp['window']}일 변화", "bp", 0),
+        "hy": (macro("BAA10Y").diff(hp["window"]) * 100, hp["change_bp"], f"{hp['window']}일 변화", "bp", 0),
+        "liquidity": ((walcl / walcl.shift(lp["window_weeks"] * 5) - 1) * 100, 0.0, f"{lp['window_weeks']}주 변화", "%", 1),
+    }
+    if data.putcall is not None:
+        out["putcall"] = (data.putcall.rolling(pp["window"]).mean(), pp["threshold"], f"{pp['window']}일 평균", "", 2)
+    sparks = {}
+    for key, (s, limit, label, unit, digits) in out.items():
+        s = s.dropna().iloc[-SPARK_DAYS:]
+        sparks[key] = {"label": label, "unit": unit, "digits": digits, "limit": float(limit), "from": f"{s.index[0]:%Y-%m-%d}" if len(s) else "",
+                       "values": [round(float(v), 3) for v in s]}
+    return sparks
 
 
 def after_event(close: pd.Series, days: pd.Series, start) -> dict:

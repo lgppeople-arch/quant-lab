@@ -13,7 +13,8 @@ def build_html(payload: dict) -> str:
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     parts = {
         "/*VENDOR*/": (WEB / "vendor.js").read_text(encoding="utf-8"),
-        "/*APP*/": (WEB / "app.js").read_text(encoding="utf-8"),
+        "/*VALUE*/": (WEB / "value.js").read_text(encoding="utf-8"),
+        "/*APP*/": (WEB / "app.js").read_text(encoding="utf-8").replace("/*STOCK*/", (WEB / "stock.js").read_text(encoding="utf-8")),
         "/*DATA*/": f"const DATA={data};",
     }
     html = (WEB / "template.html").read_text(encoding="utf-8")

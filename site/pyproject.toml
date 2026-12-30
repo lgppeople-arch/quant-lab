@@ -1,10 +1,10 @@
 [project]
 name = "investsite"
 version = "0.1.0"
-description = "시장 신호등과 성적표를 보여주는 개인용 투자 분석 화면"
+description = "시장 신호등, 종목 가치평가, 성적표를 보여주는 개인용 투자 분석 화면"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["taq"]
+dependencies = ["taq", "qdata"]
 
 [project.optional-dependencies]
 # 실제 데이터(update)에만 필요
@@ -15,6 +15,7 @@ investsite = "investsite.cli:main"
 
 [tool.uv.sources]
 taq = { path = "../taq_backtest", editable = true }
+qdata = { path = "../data_pipeline", editable = true }
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -17,7 +17,7 @@ from investsite.build import build_html
 from investsite.cli import last_closed_end, main
 from investsite.payload import build_payload
 from investsite.record import append_signal, live_result, read_log
-from investsite.signals import after_event, signal_details, trend_state
+from investsite.signals import after_event, signal_details, signal_sparks, trend_state
 
 KST = ZoneInfo("Asia/Seoul")
 
@@ -71,6 +71,17 @@ def test_reasons_match_flags(market, cfg, end):
     diag = run_version(data, cfg, "improved").diag
     for s in signal_details(data, version_params(cfg, "improved"), diag):
         assert any(r[3] for r in s["rows"]) == (diag[s["key"]].iloc[-1] > 0), s["key"]
+
+
+@pytest.mark.parametrize("end", ["2009-06-01", "2013-12-31"])
+def test_sparks_end_at_the_shown_number(market, cfg, end):
+    """작은 차트의 마지막 값과 옆에 찍힌 숫자가 같다."""
+    data, params = market.truncate(end), version_params(cfg, "improved")
+    rows = {s["key"]: s["rows"] for s in signal_details(data, params, run_version(data, cfg, "improved").diag)}
+    for key, p in signal_sparks(data, params).items():
+        shown = float(rows[key][0][1].rstrip("%bp"))
+        assert round(p["values"][-1], p["digits"]) == pytest.approx(shown, abs=1.01 * 10 ** -p["digits"] / 10), key
+        assert len(p["values"]) == 252
 
 
 def test_past_does_not_change_with_new_data(market, cfg, payload):
