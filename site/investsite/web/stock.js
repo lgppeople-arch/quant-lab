@@ -91,7 +91,7 @@ function stockList(T) {
     side.scrollTop = 0;
   }
   const main = h("main", null, tree, h("section.card.listcard.scrolls", null,
-    h("div.bar", null, seg(Object.entries(SORT).map(([k, v]) => [k, v[0]]), sort, k => { sort = k; drawTable(); }, "순서"), h("span.sub", null, "칸이 클수록 시가총액이 큰 회사, 색은 하루 등락")), list,
+    h("div.bar", null, seg(Object.entries(SORT).map(([k, v]) => [k, v[0]]), sort, k => { sort = k; drawTable(); }, "순서"), h("span.sub", null, "칸은 시가총액 크기 순(차이는 줄여 그림), 색은 하루 등락")), list,
     h("p.sub", { style: "padding:0 4px" }, "지도 칸의 넓이는 작은 회사도 보이도록 차이를 줄여(제곱근) 그렸습니다. 성장률은 낮다고 좋은 회사라는 뜻이 아니라, 지금 주가가 바라는 정도입니다. PER 위치의 왼쪽 끝은 과거 PER의 아래 10% 지점, 오른쪽 끝은 위 10% 지점이고, 그 밖이면 끝에 붙습니다.")));
   view.className = "stock";
   view.replaceChildren(main, side);
