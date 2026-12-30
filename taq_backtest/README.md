@@ -11,7 +11,7 @@
 | | 풋/콜 비율 | 5일 평균 > 1.0 |
 | | VIX | 기존: VIX ≤ 12 또는 ≥ 25 / 보완: VIX ≥ 25, 또는 최근 1년 상위 20%, 또는 10일 +30% 급등 ([근거](docs/vix_threshold_note.md)) |
 | BACK-3 | 금리 급등 | 기존: 10년 금리 20일 +50bp / 보완: 실질금리(DFII10) +40bp → 1점, 기대인플레(T10YIE) +50bp → 0.5점 |
-| | 하이일드 스프레드 | 20일 +75bp |
+| | 신용 스프레드(BAA10Y) | 20일 +25bp ([하이일드 대신 쓰는 이유](docs/data_replacement_note.md)) |
 | | 연준 유동성 | 연준 총자산(WALCL) 13주 감소 |
 | Short-Satellite | 인버스 | 점수 4 이상이면 PSQ 10% + 코스피 인버스2X 5% |
 
@@ -73,8 +73,8 @@ open reports/taq_report_synthetic.html
    uv run taq report --live --start 2005-01-01
    open reports/taq_report_live.html
    ```
-- 가격: yfinance (QQQ, PSQ, SGOV, 252670.KS = KODEX 200선물인버스2X, ^KS200, KRW=X, ^VIX)
-- 매크로: FRED (DGS10, DFII10, T10YIE, BAMLH0A0HYM2, WALCL, DTWEXBGS, DTB3)
+- 가격: yfinance (QQQ, PSQ, SGOV, 252670.KS = KODEX 200선물인버스2X, 069500.KS·^KS11 = 코스피200 대용, KRW=X, ^VIX)
+- 매크로: FRED (DGS10, DFII10, T10YIE, BAA10Y, WALCL, DTWEXBGS, DTB3)
 - **풋/콜 비율**은 무료 공개 API가 없습니다. `date,value` 두 컬럼 CSV를 구해 `.env` 의 `PUTCALL_CSV=` 에 경로를 적으면 쓰고, 없으면 이 신호는 꺼진 채로 계산되며 리포트에 표시됩니다.
 
 ### 설정 바꾸기

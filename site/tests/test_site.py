@@ -133,8 +133,8 @@ def test_open_market_day_is_excluded():
 def test_late_data_is_flagged(market, cfg):
     """자료가 늦게 시작하는 신호(예: FRED 가 최근 몇 년만 주는 시계열)는 시작일을 알려 준다."""
     m = market.truncate(market.prices.index[-1])
-    hy = m.macro["BAMLH0A0HYM2"]
-    m.macro["BAMLH0A0HYM2"] = hy[hy["date"] >= "2011-01-03"]
+    hy = m.macro["BAA10Y"]
+    m.macro["BAA10Y"] = hy[hy["date"] >= "2011-01-03"]
     late = {s["key"]: s["late"] for s in build_payload(m, cfg, "x")["signals"]}
     assert late.pop("hy") == "2011-01-04" and not any(late.values())
 
