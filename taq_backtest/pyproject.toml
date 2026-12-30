@@ -1,0 +1,37 @@
+[project]
+name = "taq"
+version = "0.1.0"
+description = "TAQ 3+3 나스닥100 비중 관리 모델 백테스트 엔진"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<3",
+    "numpy>=1.26",
+    "pyyaml>=6",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# 실제 가격 데이터(--live)에만 필요
+live = ["yfinance>=0.2.40"]
+
+[project.scripts]
+taq = "taq.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["taq"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore:The 'generic' unit for NumPy timedelta:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
