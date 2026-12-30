@@ -11,10 +11,11 @@ PARENT_INCOME = SINGLE["net_income_parent"][1][0]
 
 
 def tag_parent_income(fin: pd.DataFrame) -> pd.DataFrame:
-    """지배주주 순이익을 표준 이름 없이 적은 보고서에 표준 계정 ID 를 붙인다.
+    """지배주주 순이익을 표준 이름 없이 적은 보고서에 표준 계정 ID 를 단 줄을 덧붙인다(원래 줄은 그대로 둔다).
 
-    '지배기업의 소유주'처럼 총포괄손익에도 쓰는 이름이 있어, 비지배 몫과 더해 당기순이익이 되는 줄만 고른다."""
-    out = fin.reset_index(drop=True)
+    '지배기업의 소유주'처럼 총포괄손익에도 쓰는 이름이 있어, 비지배 몫과 더해 당기순이익이 되는 줄만 고른다.
+    그런 줄이 없어도 재무상태표에 비지배지분이 없으면 당기순이익이 곧 지배주주 순이익이다."""
+    out, found = fin.reset_index(drop=True), []
     for _, g in out.groupby(["bsns_year", "report"]):
         sub, total = _rows(g, IS), _pick(g, *SINGLE["net_income"])
         if (sub["account_id"] == PARENT_INCOME).any() or pd.isna(total):
@@ -23,11 +24,20 @@ def tag_parent_income(fin: pd.DataFrame) -> pd.DataFrame:
         rows = lambda hit, sub=sub, name=name: sub.loc[hit & ~name.str.contains("포괄"), "amount"].dropna()
         outside = [0.0, *rows(name.str.contains("비지배"))]
         near = max(abs(total) * 1e-5, 2e6)      # 백만원 단위로 적은 보고서의 반올림 차이
-        for i, v in rows(name.str.contains("지배") & ~name.str.contains("비지배")).items():
-            if any(abs(v + w - total) <= near for w in outside):
-                out.loc[i, "account_id"] = PARENT_INCOME
-                break
-    return out
+        hit = next((i for i, v in rows(name.str.contains("지배") & ~name.str.contains("비지배")).items() if any(abs(v + w - total) <= near for w in outside)), None)
+        if hit is None and _no_minority(g):
+            hit = next((i for i, v in rows(name.str.contains("순")).items() if v == total), None)
+        if hit is not None:
+            found.append(out.loc[[hit]].assign(account_id=PARENT_INCOME))
+    return pd.concat([out, *found], ignore_index=True) if found else out
+
+
+def _no_minority(g: pd.DataFrame) -> bool:
+    """재무상태표에 비지배지분이 없거나 0 이고, 지배주주 자본이 따로 적혀 있으면 자본총계와 같은지."""
+    sheet = _rows(g, BS)
+    minority = sheet.loc[_clean(sheet["account_nm"]).str.contains("비지배"), "amount"].fillna(0)
+    parent, whole = _pick(g, *SINGLE["equity_parent"]), _pick(g, *SINGLE["total_equity"])
+    return bool(pd.notna(whole) and (minority == 0).all() and (pd.isna(parent) or abs(parent - whole) <= max(abs(whole) * 1e-5, 2e6)))
 
 
 def fundamentals(fin: pd.DataFrame, shares: pd.DataFrame, splits: pd.Series, price: float) -> dict | None:

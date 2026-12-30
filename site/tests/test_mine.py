@@ -14,7 +14,7 @@ from investsite import cli
 from investsite.mine import board, macro
 from investsite.mine import indicators as ind
 from investsite.mine.account import Account, history, portfolio
-from investsite.mine.fundamentals import PARENT_INCOME, fundamentals
+from investsite.mine.fundamentals import PARENT_INCOME, fundamentals, tag_parent_income
 from investsite.mine.sample import SampleClient, sample_account, sample_fred, walk
 from investsite.mine.strategies import Strategies, clean
 from investsite.mine.toss import TossClient, TossError
@@ -98,6 +98,19 @@ def test_parent_income_is_found_without_the_standard_name():
     assert fundamentals(pd.concat([wrong, fin], ignore_index=True), d.shares, d.splits, 100.0)["eps_ttm"] is None   # 맞춰 볼 줄이 없으면 비워 둔다
     got = fundamentals(pd.concat([wrong, fin, rest], ignore_index=True), d.shares, d.splits, 100.0)
     assert want["eps_ttm"] and got["eps_hist"] == want["eps_hist"] and got["eps_ttm"] == want["eps_ttm"]
+
+
+def test_net_income_is_used_only_when_there_is_no_minority_share():
+    d = sample_stocks()[0]
+    fin = d.fin[d.fin["account_id"] != PARENT_INCOME]
+    get = lambda f: fundamentals(f, d.shares, d.splits, 100.0)["eps_ttm"]
+    alone = fin[~fin["account_nm"].str.contains("지배기업 소유주지분")]          # 재무상태표에 지배·비지배 구분이 없는 회사
+    minority = alone[alone["account_nm"] == "자본총계"].assign(account_nm="비지배지분", account_id="x", amount=5e9)
+    marked = lambda f: (tag_parent_income(f)["account_id"] == PARENT_INCOME).sum()
+    assert marked(alone) == len(alone.groupby(["bsns_year", "report"])) and get(alone) is not None
+    assert marked(pd.concat([alone, minority], ignore_index=True)) == 0
+    kept = tag_parent_income(alone)
+    assert (kept["account_nm"] == "당기순이익").sum() == 2 * (alone["account_nm"] == "당기순이익").sum()   # 원래 줄이 남아 있다
 
 
 def test_history_leaves_out_stocks_without_old_prices():
