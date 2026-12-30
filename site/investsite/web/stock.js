@@ -75,7 +75,7 @@ function stock(arg) {
       ...rows.map(r => h("div.fr", null, h("div", null, h("b", null, r[0]), h("span.sub", null, r[1])),
         r.length === 3 ? h("div.why.sub", null, r[2]) : [
           h("div.track", null, r[2] < top ? h("i.range", { style: `left:${x(r[2])}%;width:${Math.max(x(r[4]) - x(r[2]), .6)}%` }) : null, r[3] > 0 && r[3] < top ? h("i.mid", { style: `left:${x(r[3])}%` }) : null,
-            h("i.price", { style: `left:${x(S.price)}%` }), r[4] > top ? h("span.over", null, r[2] < top ? "→" : "그림 밖 →") : null),
+            h("i.price", { style: `left:${x(S.price)}%` }), r[4] > top ? h("span.over", null, r[3] < top ? "→" : r[2] < top ? "가운데 값은 그림 밖 →" : "그림 밖 →") : null),
           h("div.nums", null, h("b", null, about(r[3])), h("span.sub", null, `${about(r[2])} ~ ${about(r[4])}`))])));
 
     const rs = [-.02, -.01, 0, .01, .02].map(d => set.r + d), gs = [0, .01, .02];
@@ -85,6 +85,7 @@ function stock(arg) {
     const N = S.base.ttm.ni, A = S.base.avg.ni, w = [];
     if (N > 0 && A > 0 && (N / A >= 2 || N / A <= .5)) w.push(`최근 4개 분기 순이익이 3년 평균의 ${(N / A).toFixed(1)}배입니다. 지금 이익이 이어진다고 볼 때와 평소 수준으로 돌아간다고 볼 때의 답이 크게 다르니, 위의 '이익 기준'을 바꿔 비교해 보세요.`);
     if (N > 0 && A !== null && A <= 0) w.push("3년 평균 순이익은 적자입니다. 최근 이익이 이어질지가 가장 중요한 가정입니다.");
+    if (rows[0].length === 5 && rows[0][3] > S.price * 3) w.push("DCF 값이 지금 주가의 3배를 넘습니다. 지금의 현금흐름이 줄지 않고 10년간 더 늘어난다고 가정한 값이라, 시장은 그렇게 보지 않는다는 뜻으로 읽는 편이 안전합니다. 목표주가가 아닙니다.");
     if (S.debtProxy) w.push("재무제표에 차입금 줄이 따로 없어 금융부채 전체를 빚으로 봤습니다.");
     if (!S.block && -S.netDebt > S.cap * .2) w.push(`빚을 뺀 현금이 시가총액의 ${pct(-S.netDebt / S.cap, 0)}입니다.${S.deposits ? " 고객이 맡긴 돈은 뺐습니다." : ""} 다른 부채 줄에 고객 돈이 섞여 있으면 주가에 담긴 성장률은 실제보다 낮게 나옵니다.`);
     const bad = S.checks.filter(c => !c.same).length;

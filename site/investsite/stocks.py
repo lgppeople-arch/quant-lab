@@ -119,7 +119,7 @@ def stock_payload(d: StockData, cfg: dict) -> dict:
         "report": f"{int(last['year'])}년 {REPORT_KO[last['report']]}", "disclosed": f"{last['disclosed_at']:%Y-%m-%d}", "url": dart_url(last["rcept_no"]),
         "bps": float(last["equity_parent"] / last["shares"]), "base": base, "avgYears": [int(y) for y in recent],
         "past": past, "pastYears": [int(sales.index[0]), int(sales.index[-1])] if past is not None else None,
-        "growth": None if past is None else round(min(max(past, GROWTH_RANGE[0]), GROWTH_RANGE[1]), 4),
+        "growth": None if past is None else round(min(max(past, GROWTH_RANGE[0]), GROWTH_RANGE[1]), 3),
         "block": block, "lender": bool(last["net_debt"] > last["equity_parent"]),
         "implied": {k: None if block or not base[k]["fcf"] else implied_growth(ev, base[k]["fcf"], r, gt) for k in base},
         "per": band(recent_m["per"]), "pbr": band(recent_m["pbr"]), "perNow": _num(m["per"].iloc[-1]), "pbrNow": _num(m["pbr"].iloc[-1]),
