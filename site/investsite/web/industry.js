@@ -3,7 +3,7 @@ const { industry, industryTargets } = (() => {
 const X = D.industry || { error: "산업 자료가 없는 화면입니다." };
 if (!X.months) return { industryTargets: () => [], industry: () => view.replaceChildren(h("div.soonbox", null, h("h1", null, "수출 지도를 아직 볼 수 없습니다"), h("p.sub", null, X.error))) };
 
-const BLUE = "#9db8ff", GOLD = "#ffbe55", LOST = "#5b6785", SEOUL = [126.98, 37.57], HOME = [-138, -30];
+const BLUE = "#9db8ff", GOLD = "#ffbe55", LOST = "#5b6785", SEOUL = [126.98, 37.57], HOME = [-158, -40];
 const FONT = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rad = Math.PI / 180;
@@ -72,7 +72,7 @@ function drawRight(box) {
   const list = byPlace(S.sel), its = itemsOf(S.sel), total = series(S.sel, null)[S.m], key = { amount: o => -o.cur, up: o => o.prev - o.cur, down: o => o.cur - o.prev }[S.sort];
   list.sort((a, b) => key(a) - key(b));
   const lead = k => its.length < 2 ? "" : itemName[its.reduce((a, b) => ((book()[b] || {})[k] || [])[S.m] > (((book()[a] || {})[k] || [])[S.m] || 0) ? b : a)];
-  const two = (name, sub, line, a, b, c, d, on, act) => h("button.xtwo", { type: "button", "aria-pressed": String(on), title: name, onclick: act },
+  const two = (name, sub, line, a, b, c, d, on, act) => h("button.xtwo", { type: "button", "aria-pressed": String(on), title: sub ? `${name} · ${sub}` : name, onclick: act },
     h("span.nm", null, h("b", null, name), h("span.sub", null, sub)), duo(line, 50, 30), h("span.v", null, a, h("span.sub", null, b)), h("span.v", null, c, h("span.sub", null, d)));
   const rows = list.slice(0, 30).map(o => two(placeName(o.k), lead(o.k), o.line, h("b", null, eok(o.cur)), total ? pct(o.cur / total) : "", colored(yoy(o.cur, o.prev), o.cur - o.prev, "b"), plusEok(o.cur - o.prev), place() === o.k, () => { goPlace(o.k); update(); }));
   const rest = total - list.reduce((t, o) => t + o.cur, 0);
@@ -228,11 +228,11 @@ function drawWorld() {
   }
   const s0 = at(vec(SEOUL));
   if (s0[2] > 0) { g.globalCompositeOperation = "lighter"; for (const [r, c] of [[34, "rgba(255,190,100,.35)"], [13, "rgba(255,240,210,.95)"]]) { const q = g.createRadialGradient(s0[0], s0[1], 0, s0[0], s0[1], r); q.addColorStop(0, c); q.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = q; g.beginPath(); g.arc(s0[0], s0[1], r, 0, 7); g.fill(); } g.globalCompositeOperation = "source-over"; }
-  const tags = reserved(), balls = [...vis.filter(q => q.r > 5).map(q => [q.x - q.r * .8, q.y - q.r * .8, q.r * 1.6, q.r * 1.6]), [s0[0] - 9, s0[1] - 9, 18, 18]], top5 = nodes.slice(0, 5); let left = small() ? 8 : 20;
-  for (const q of [...vis].sort((a, b) => (b.n.k === place()) - (a.n.k === place()) || b.n.cur - a.n.cur)) {
+  const tags = reserved(), balls = [...vis.filter(q => q.r > 5).map(q => [q.x - q.r * .8, q.y - q.r * .8, q.r * 1.6, q.r * 1.6]), [s0[0] - 9, s0[1] - 9, 18, 18]], top = nodes.slice(0, 5), first = nodes.slice(0, small() ? 9 : 20);
+  for (const q of vis.filter(a => first.includes(a.n) || a.n.k === place()).sort((a, b) => (b.n.k === place()) - (a.n.k === place()) || b.n.cur - a.n.cur)) {
     const d = q.r * .8 + 5, e = q.x < cx ? -1 : 1;
-    const spots = [[e * d, 0], [e * d, -d * .5], [e * d, d * .5], [0, d + 2], [0, -d - 2], [-e * d, 0]], put = block => { const all = [...tags, ...block], n = all.length, ok = label(g, q.n, q.x, q.y, spots, all, true); if (ok) tags.push(all[n]); return ok; };
-    if (left && (put(balls) || (top5.includes(q.n) && put([])))) left--;      // 큰 나라는 자리가 없으면 다른 뭉치 위에라도 이름을 단다
+    const spots = [[e * d, 0], [e * d, -d * .5], [e * d, d * .5], [0, d + 2], [0, -d - 2], [-e * d, 0], [e * (d + 22), d + 10, 1], [e * (d + 22), -d - 10, 1], [-e * (d + 22), d + 10, 1], [-e * (d + 22), -d - 10, 1], [e * (d + 70), 0, 1], [0, d + 46, 1], [e * (d + 22), d + 48, 1], [e * (d + 22), -d - 48, 1]], put = block => { const all = [...tags, ...block], n = all.length, ok = label(g, q.n, q.x, q.y, spots, all, true); if (ok) tags.push(all[n]); return ok; };
+    if (!put(balls) && top.includes(q.n)) put([]);      // 큰 나라는 자리가 없으면 다른 뭉치 위에라도 이름을 단다
   }
 }
 function sparkle(t) {
@@ -257,7 +257,7 @@ function prepKorea() {
   const lines = (f, inner) => topojson.mesh(MAPS.korea, kobj, (a, b) => inner ? a !== b && f(id(a)) && f(id(b)) : (a === b ? f(id(a)) : f(id(a)) !== f(id(b))));
   const dots = canvas(6, 6), dg = dots.getContext("2d"); dg.fillStyle = "rgba(130,165,255,.20)"; dg.fillRect(2, 2, 1, 1); const grain = c.createPattern(dots, "repeat");
   const at = (x, y) => [box.x + box.w * x, box.y + box.h * y], frames = [];
-  if (inset) frames.push([CAP, [at(.01, .37), at(.42, .985)], CAP], [() => true, [at(.42, .09), at(.985, .985)], k => !CAP(k)]);
+  if (inset) frames.push([CAP, [at(.01, .37), at(.4, .985)], CAP], [() => true, [at(.39, .09), at(.9, .985)], k => !CAP(k)]);
   else frames.push([() => true, [at(.04, .13), at(.96, .985)], () => true]);
   let capBox = null;
   for (const [has, ext, owns] of frames) {
@@ -289,7 +289,7 @@ function prepKorea() {
 }
 function drawKorea() {
   const g = pen(ui.cv), cols = kr.filter(q => q.has).sort((a, b) => a.y - b.y), placed = reserved();
-  g.drawImage(land, 0, 0, W, H);
+  g.save(); g.beginPath(); g.rect(box.x - 6, 0, box.w + 12, H); g.clip(); g.drawImage(land, 0, 0, W, H); g.restore();      // 먼 섬이 양옆 판 뒤로 비치지 않게
   g.globalCompositeOperation = "lighter";
   for (const q of cols) { const big = Math.sqrt((q.dots[0] + q.dots[1]) / 900), r = 15 + 44 * big; g.save(); g.translate(q.x, q.y); g.scale(1, .42); const w = g.createRadialGradient(0, 0, 0, 0, 0, r); w.addColorStop(0, "rgba(150,182,255,.85)"); w.addColorStop(.35, "rgba(84,124,255,.42)"); w.addColorStop(1, "rgba(60,100,255,0)"); g.fillStyle = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
   g.globalCompositeOperation = "source-over";
@@ -300,13 +300,14 @@ function drawKorea() {
       g.globalAlpha = dim * (.5 + .5 * Math.sin(a)); g.fillStyle = i < b ? BLUE : up ? GOLD : LOST; g.fillRect(q.x + x - .8, q.y - y - .8, 1.7, 1.7);
     }
     g.globalAlpha = dim; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(q.x, q.y + 3); g.lineTo(q.x + 3, q.y + 6.5); g.lineTo(q.x, q.y + 10); g.lineTo(q.x - 3, q.y + 6.5); g.fill(); g.globalAlpha = 1;
-    q.tall = tall; const bar = [q.x - w / 2, q.y - tall - 3, w, tall + 13]; hits.push({ o: q.o, box: bar }); if (tall > 8) placed.push(bar);
+    q.tall = tall; const bar = [q.x - w / 2, q.y - tall - 3, w, tall + 13]; hits.push({ o: q.o, box: bar }); q.bar = tall > 8 ? bar : [q.x - 4, q.y + 1, 8, 10];
   }
-  let left = small() ? 9 : 24;
-  for (const q of [...cols].sort((a, b) => (b.k === S.region) - (a.k === S.region) || b.o.cur - a.o.cur)) {
-    if (!left) break;
+  const order = [...cols].sort((a, b) => (b.k === S.region) - (a.k === S.region) || b.o.cur - a.o.cur).slice(0, small() ? 10 : 20);
+  placed.push(...order.map(q => q.bar));
+  for (const q of order) {
     const w = q.wide / 2 + 5, up = -Math.min(q.tall * .5, 60), y = q.y + up;
-    if (label(g, q.o, q.x, y, [[w, 0], [-w, 0], [w, -up * .9 + 1], [-w, -up * .9 + 1], [w, up - 8], [-w, up - 8], [0, -up + 13], [0, -(q.tall + up) - 6], [0, -(q.tall + up) - 34, 1], [w + 26, 22, 1], [-w - 26, 22, 1]], placed, false)) left--;
+    const far = [26, 48, 76, 108].flatMap(d => [[w + d * .7, d * .5, 1], [w + d * .7, -d * .5, 1], [-w - d * .7, d * .5, 1], [-w - d * .7, -d * .5, 1], [w + d * .5, d, 1], [w + d * .5, -d, 1], [-w - d * .5, d, 1], [-w - d * .5, -d, 1], [0, -(q.tall + up) - d, 1], [0, -up + d, 1]]);
+    label(g, q.o, q.x, y, [[w, 0], [-w, 0], [w, -up * .9 + 1], [-w, -up * .9 + 1], [w, up - 8], [-w, up - 8], [0, -up + 13], [0, -(q.tall + up) - 6], ...far], placed, false);
   }
 }
 
