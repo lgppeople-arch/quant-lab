@@ -1,0 +1,29 @@
+[project]
+name = "exportmap"
+version = "0.1.0"
+description = "관세청 수출 통계를 지구본과 한국 지도로 보여주는 HTML 한 장을 만드는 도구"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+exportmap = "exportmap.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["exportmap"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
