@@ -536,6 +536,24 @@ wheels = [
 ]
 
 [[package]]
+name = "exportmap"
+version = "0.1.0"
+source = { editable = "../export_map" }
+dependencies = [
+    { name = "python-dotenv" },
+    { name = "requests" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "python-dotenv", specifier = ">=1.0" },
+    { name = "requests", specifier = ">=2.31" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
+
+[[package]]
 name = "fonttools"
 version = "4.69.1"
 source = { registry = "https://pypi.org/simple" }
@@ -630,6 +648,7 @@ name = "investsite"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "exportmap" },
     { name = "qdata" },
     { name = "taq" },
 ]
@@ -646,6 +665,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "exportmap", editable = "../export_map" },
     { name = "qdata", editable = "../data_pipeline" },
     { name = "taq", editable = "../taq_backtest" },
     { name = "taq", extras = ["live"], marker = "extra == 'live'", editable = "../taq_backtest" },
