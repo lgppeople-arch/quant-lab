@@ -228,10 +228,10 @@ function drawWorld() {
   }
   const s0 = at(vec(SEOUL));
   if (s0[2] > 0) { g.globalCompositeOperation = "lighter"; for (const [r, c] of [[34, "rgba(255,190,100,.35)"], [13, "rgba(255,240,210,.95)"]]) { const q = g.createRadialGradient(s0[0], s0[1], 0, s0[0], s0[1], r); q.addColorStop(0, c); q.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = q; g.beginPath(); g.arc(s0[0], s0[1], r, 0, 7); g.fill(); } g.globalCompositeOperation = "source-over"; }
-  const tags = reserved(), balls = [...vis.filter(q => q.r > 5).map(q => [q.x - q.r * .8, q.y - q.r * .8, q.r * 1.6, q.r * 1.6]), [s0[0] - 9, s0[1] - 9, 18, 18]], top = nodes.slice(0, 5), first = nodes.slice(0, small() ? 9 : 20);
+  const tags = reserved(), balls = [...vis.filter(q => q.r > 5).map(q => [q.x - q.r * .8, q.y - q.r * .8, q.r * 1.6, q.r * 1.6]), [s0[0] - 9, s0[1] - 9, 18, 18]], top = nodes.slice(0, 3), first = nodes.slice(0, small() ? 9 : 20);
   for (const q of vis.filter(a => first.includes(a.n) || a.n.k === place()).sort((a, b) => (b.n.k === place()) - (a.n.k === place()) || b.n.cur - a.n.cur)) {
     const d = q.r * .8 + 5, e = q.x < cx ? -1 : 1;
-    const spots = [[e * d, 0], [e * d, -d * .5], [e * d, d * .5], [0, d + 2], [0, -d - 2], [-e * d, 0], [e * (d + 22), d + 10, 1], [e * (d + 22), -d - 10, 1], [-e * (d + 22), d + 10, 1], [-e * (d + 22), -d - 10, 1], [e * (d + 70), 0, 1], [0, d + 46, 1], [e * (d + 22), d + 48, 1], [e * (d + 22), -d - 48, 1]], put = block => { const all = [...tags, ...block], n = all.length, ok = label(g, q.n, q.x, q.y, spots, all, true); if (ok) tags.push(all[n]); return ok; };
+    const spots = [[e * d, 0], [e * d, -d * .5], [e * d, d * .5], [0, d + 2], [0, -d - 2], [-e * d, 0], [e * (d + 22), d + 10, 1], [e * (d + 22), -d - 10, 1], [-e * (d + 22), d + 10, 1], [-e * (d + 22), -d - 10, 1], [e * (d + 70), 0, 1], [0, d + 46, 1], [e * (d + 22), d + 48, 1], [e * (d + 22), -d - 48, 1], [-e * (d + 60), d + 24, 1], [-e * (d + 100), d + 50, 1], [-e * (d + 70), d + 90, 1], [e * (d + 60), d + 70, 1]], put = block => { const all = [...tags, ...block], n = all.length, ok = label(g, q.n, q.x, q.y, spots, all, true); if (ok) tags.push(all[n]); return ok; };
     if (!put(balls) && top.includes(q.n)) put([]);      // 큰 나라는 자리가 없으면 다른 뭉치 위에라도 이름을 단다
   }
 }
@@ -306,7 +306,7 @@ function drawKorea() {
   placed.push(...order.map(q => q.bar));
   for (const q of order) {
     const w = q.wide / 2 + 5, up = -Math.min(q.tall * .5, 60), y = q.y + up;
-    const far = [26, 48, 76, 108].flatMap(d => [[w + d * .7, d * .5, 1], [w + d * .7, -d * .5, 1], [-w - d * .7, d * .5, 1], [-w - d * .7, -d * .5, 1], [w + d * .5, d, 1], [w + d * .5, -d, 1], [-w - d * .5, d, 1], [-w - d * .5, -d, 1], [0, -(q.tall + up) - d, 1], [0, -up + d, 1]]);
+    const far = (order.indexOf(q) < 9 ? [26, 48, 76] : [26, 44]).flatMap(d => [[w + d * .7, d * .5, 1], [w + d * .7, -d * .5, 1], [-w - d * .7, d * .5, 1], [-w - d * .7, -d * .5, 1], [w + d * .5, d, 1], [w + d * .5, -d, 1], [-w - d * .5, d, 1], [-w - d * .5, -d, 1], [0, -(q.tall + up) - d, 1], [0, -up + d, 1]]);
     label(g, q.o, q.x, y, [[w, 0], [-w, 0], [w, -up * .9 + 1], [-w, -up * .9 + 1], [w, up - 8], [-w, up - 8], [0, -up + 13], [0, -(q.tall + up) - 6], ...far], placed, false);
   }
 }
