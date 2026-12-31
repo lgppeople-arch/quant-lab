@@ -22,7 +22,7 @@ class FakeClient:
             v = {"CN": 600000, "US": 300000}.get(area, 0)
             return [{"year": m.replace("-", "."), "hsCd": hs, "expDlr": str(v)} for m in ym]
         if area == "42":
-            raise ApiError("10", "없어진 코드")
+            raise ApiError("99", "존재하지 않는 시도코드입니다") if start >= "202512" else ApiError("10", "없어진 코드")
         rows = []
         for m in ym:
             name, v = None, 0
@@ -77,3 +77,14 @@ def test_config_is_consistent():
     assert len({i["id"] for i in INDUSTRIES}) == len(INDUSTRIES)
     assert len({c[0] for c in COUNTRIES}) == len(COUNTRIES)
     assert all(-180 <= lon <= 180 and -90 <= lat <= 90 for _, _, lon, lat in COUNTRIES)
+
+
+def test_other_errors_still_stop(tmp_path):
+    class Broken(FakeClient):
+        def fetch(self, kind, start, end, hs, area=""):
+            if area == "42":
+                raise ApiError("99", "알 수 없는 오류")
+            return super().fetch(kind, start, end, hs, area)
+
+    with pytest.raises(ApiError):
+        C.collect(Broken(), "2026-11", tmp_path, log=lambda *_: None)

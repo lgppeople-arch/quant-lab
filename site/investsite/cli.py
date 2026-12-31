@@ -18,6 +18,7 @@ from taq.analysis import run_version
 from taq.config import load_config
 
 from .build import build_html
+from .industry import industry_note, industry_payload, load_industry
 from .payload import build_payload
 from .record import append_signal
 from .stocks import load_stock_config, stocks_payload
@@ -130,11 +131,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "sample":
         from taq.data import synthetic_market
 
+        from exportmap.sample import make_sample
+
         from .mine.sample import sample_account
         from .stocks_sample import sample_stocks
 
         data, log, name = synthetic_market(), None, "site_sample"
         stocks, mine = stocks_payload(sample_stocks(), load_stock_config(), sample=True), sample_account()
+        industry = industry_payload(make_sample(), sample=True, made_on=f"{now:%Y-%m-%d}")
     else:
         from taq.live import load_live
 
@@ -144,9 +148,14 @@ def main(argv: list[str] | None = None) -> int:
             taq = run_version(data, cfg, "improved")
             log = append_signal(LOG, taq.target, taq.diag["score"], now)
         stocks = {"error": "대조용 화면에는 종목을 넣지 않습니다."} if args.end else build_stocks(now)
+        industry = load_industry()
 
     payload = build_payload(data, cfg, f"{now:%Y-%m-%d %H:%M}", log)
     payload["stocks"], payload["mine"] = stocks, mine
+    payload["industry"] = industry
+    note = industry_note(industry, now) if args.command != "sample" else None
+    if note:
+        industry["note"] = note
     page = write_outputs(payload, name, args.out)
     print(f"[데이터] {payload['source']}  {payload['start']} ~ {payload['end']}")
     for k, m in payload["summary"].items():
@@ -154,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[신호] {payload['end']} 종가 기준 QQQ 비중 {payload['weight'][-1]:.0%}, 경고 {payload['score'][-1]:g}점")
     for gap in payload["gaps"]:
         print(f"[주의] {gap}")
+    print(f"[수출] {industry.get('error') or industry['months'][-1] + ' 까지' + (', ' + note if note else '')}")
     print("[종목 요약]")
     print_stocks(stocks)
     print(f"[화면] {page}")

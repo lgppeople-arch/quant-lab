@@ -460,12 +460,14 @@ function score() {
 
 /*MINE*/
 
+/*INDUSTRY*/
+
 // ---------------------------------------------------------------- 메뉴와 찾기
 const soon = (step, what, link) => () => view.replaceChildren(h("div.soonbox", null, h("h1", null, "아직 만들지 않은 화면입니다"), h("p.sub", null, `${step}단계에서 만듭니다: ${what}`), link));
 const PAGES = [
   ["today", "오늘", soon("다른 화면이 갖춰진 다음 ", "시장, 업종, 내 종목에서 오늘 볼 것만 모은 첫 화면")],
   ["market", "시장", market],
-  ["industry", "산업", soon(3, "수출 지도, 업종 히트맵, 실적 반응 지도", h("p", null, h("a", { href: "https://claude.ai/artifact/LwKfChTo5zBTX9VpGRhwAv", target: "_blank", rel: "noopener" }, "먼저 만든 수출 지도 보기(예시 데이터)")))],
+  ["industry", "산업", industry],
   ["stock", "종목", stock],
   ["mine", "내 투자", mine],
   ["score", "성적표", score],
@@ -475,7 +477,7 @@ function route() {
   const [id, , draw] = PAGES.find(p => p[0] === want) || PAGES[1];
   if (chart) { chart.remove(); chart = null; }
   tip.hidden = true;
-  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n, f]) => h("a" + ([market, stock, mine, score].includes(f) ? "" : ".soon"), { href: "#" + k, "aria-current": k === id && "page" }, n)));
+  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n, f]) => h("a" + ([market, industry, stock, mine, score].includes(f) ? "" : ".soon"), { href: "#" + k, "aria-current": k === id && "page" }, n)));
   view.className = "";
   draw(...arg);
   view.scrollTop = 0; scrollTo(0, 0);
@@ -488,7 +490,7 @@ document.getElementById("chips").append(...[
 
 const q = document.getElementById("q"), hits = document.getElementById("hits");
 const TARGETS = [...((D.stocks && D.stocks.items) || []).map((x, i) => ({ name: x.name, sub: x.code, go: "stock/" + x.code, pic: badge(x.name, i, "s") })),
-  ...D.signals.map(x => ({ name: x.name, sub: "신호", go: "market", sig: x.key, pic: h("span.logo.s", { style: "background:#5b4318" }, "신") }))];
+  ...D.signals.map(x => ({ name: x.name, sub: "신호", go: "market", sig: x.key, pic: h("span.logo.s", { style: "background:#5b4318" }, "신") })), ...industryTargets()];
 let found = [];
 function look() {
   const t = q.value.trim().toLowerCase();

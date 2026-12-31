@@ -54,7 +54,8 @@ def collect(client, base: str, cache_dir: Path, workers: int = 4, log=print) -> 
         try:
             rows = client.fetch(kind, start, end, hs, area)
         except customs.ApiError as e:
-            if not (kind == "sgg" and area in SIDO_ALIASES and e.code == "10"):
+            gone = e.code == "10" or "시도코드" in str(e)  # 실제 응답은 99 "존재하지 않는 시도코드입니다"(2026-12-31 확인)
+            if not (kind == "sgg" and area in SIDO_ALIASES and gone):
                 raise
             rows = []  # 없어진 시도 코드는 거절될 수 있다. 빠진 값은 check() 의 합계 비교에서 드러난다
         tmp = path.with_suffix(".tmp")
