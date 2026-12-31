@@ -2,6 +2,7 @@
 
     uv run investsite sample                 # 가짜 데이터로 화면만 보기 (네트워크 불필요)
     uv run --extra live investsite update    # 실제 데이터로 오늘 화면 만들기 (Mac 에서)
+    uv run --extra live investsite serve     # 화면을 열고 '내 투자'까지 보기 (Mac 에서, 토스 키 필요)
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from .stocks import load_stock_config, stocks_payload
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 LOG = PROJECT_DIR / "data" / "signal_log.csv"
+PLANS = PROJECT_DIR / "data" / "strategies.json"
 
 
 def last_closed_end(now: datetime) -> str:
@@ -72,24 +74,67 @@ def write_outputs(payload: dict, name: str, out_dir: Path) -> Path:
     return page
 
 
+def serve(out_dir: Path, port: int, browser: bool) -> int:
+    """오늘 화면이 없으면 먼저 만들고, 이 PC 안에서만 열리는 서버로 보여 준다. 계좌 값은 파일로 쓰지 않는다."""
+    import webbrowser
+
+    from .mine.live import live_account
+    from .mine.strategies import Strategies
+    from .server import make_server
+
+    page = out_dir / "site.html"
+    today = datetime.now().astimezone().date()
+    code = max(f.stat().st_mtime for f in Path(__file__).parent.rglob("*") if f.suffix in (".py", ".js", ".html"))
+    made = page.stat().st_mtime if page.exists() else 0
+    if made < code or datetime.fromtimestamp(made).astimezone().date() != today:   # 오늘 것이 아니거나 그 뒤에 코드가 바뀌었으면
+        print("[준비] 화면을 새로 만듭니다. 1분쯤 걸립니다.")
+        try:
+            main(["--out", str(out_dir), "update"])
+        except (Exception, SystemExit) as e:  # 새로 못 만들면 지난 화면이라도 연다
+            if not page.exists():
+                raise
+            print(f"[주의] 새 화면을 만들지 못해 지난번 화면을 엽니다({type(e).__name__}).")
+    plans = Strategies(PLANS)
+    server = make_server(page, live_account(plans), plans, port)
+    url = f"http://127.0.0.1:{server.server_port}/#mine"
+    print(f"[열림] {url}  (이 창을 닫으면 꺼집니다)")
+    if browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("[닫힘]")
+    finally:
+        server.server_close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="investsite", description="시장 신호등과 성적표 화면 만들기")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("sample", help="가짜 데이터로 화면만 만든다")
     u = sub.add_parser("update", help="실제 데이터를 받아 화면을 만들고 오늘 신호를 기록한다")
     u.add_argument("--end", default=None, help="이 날짜 전날까지만 계산(리포트와 대조할 때). 신호는 기록하지 않는다")
+    v = sub.add_parser("serve", help="화면을 열고 토스 계좌로 '내 투자'를 채운다. 이 PC 안에서만 열린다")
+    v.add_argument("--port", type=int, default=8787)
+    v.add_argument("--no-browser", action="store_true", help="브라우저를 자동으로 열지 않는다")
     p.add_argument("--out", type=Path, default=PROJECT_DIR / "out", help="저장 폴더")
     args = p.parse_args(argv)
 
+    if args.command == "serve":
+        return serve(args.out, args.port, not args.no_browser)
+
     cfg = load_config()
     now = datetime.now().astimezone()
+    mine = {"local": True}   # 실제 계좌 값은 화면 파일에 넣지 않는다. serve 로 열었을 때만 그 자리에서 받아 온다
     if args.command == "sample":
         from taq.data import synthetic_market
 
+        from .mine.sample import sample_account
         from .stocks_sample import sample_stocks
 
         data, log, name = synthetic_market(), None, "site_sample"
-        stocks = stocks_payload(sample_stocks(), load_stock_config(), sample=True)
+        stocks, mine = stocks_payload(sample_stocks(), load_stock_config(), sample=True), sample_account()
     else:
         from taq.live import load_live
 
@@ -101,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         stocks = {"error": "대조용 화면에는 종목을 넣지 않습니다."} if args.end else build_stocks(now)
 
     payload = build_payload(data, cfg, f"{now:%Y-%m-%d %H:%M}", log)
-    payload["stocks"] = stocks
+    payload["stocks"], payload["mine"] = stocks, mine
     page = write_outputs(payload, name, args.out)
     print(f"[데이터] {payload['source']}  {payload['start']} ~ {payload['end']}")
     for k, m in payload["summary"].items():

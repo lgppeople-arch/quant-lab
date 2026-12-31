@@ -458,6 +458,8 @@ function score() {
 
 /*STOCK*/
 
+/*MINE*/
+
 // ---------------------------------------------------------------- 메뉴와 찾기
 const soon = (step, what, link) => () => view.replaceChildren(h("div.soonbox", null, h("h1", null, "아직 만들지 않은 화면입니다"), h("p.sub", null, `${step}단계에서 만듭니다: ${what}`), link));
 const PAGES = [
@@ -465,17 +467,17 @@ const PAGES = [
   ["market", "시장", market],
   ["industry", "산업", soon(3, "수출 지도, 업종 히트맵, 실적 반응 지도", h("p", null, h("a", { href: "https://claude.ai/artifact/LwKfChTo5zBTX9VpGRhwAv", target: "_blank", rel: "noopener" }, "먼저 만든 수출 지도 보기(예시 데이터)")))],
   ["stock", "종목", stock],
-  ["mine", "내 투자", soon(5, "산 이유와 결과 기록, 같은 돈으로 지수를 샀을 때와 비교")],
+  ["mine", "내 투자", mine],
   ["score", "성적표", score],
 ];
 function route() {
-  const [want, arg] = location.hash.slice(1).split("/");   // 예: #stock/005930
+  const [want, ...arg] = location.hash.slice(1).split("/");   // 예: #stock/005930, #mine/one/900001
   const [id, , draw] = PAGES.find(p => p[0] === want) || PAGES[1];
   if (chart) { chart.remove(); chart = null; }
   tip.hidden = true;
-  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n, f]) => h("a" + ([market, stock, score].includes(f) ? "" : ".soon"), { href: "#" + k, "aria-current": k === id && "page" }, n)));
+  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n, f]) => h("a" + ([market, stock, mine, score].includes(f) ? "" : ".soon"), { href: "#" + k, "aria-current": k === id && "page" }, n)));
   view.className = "";
-  draw(arg);
+  draw(...arg);
   view.scrollTop = 0; scrollTo(0, 0);
 }
 const vixNow = (D.signals.find(x => x.key === "vix") || {}).spark;
@@ -490,7 +492,7 @@ const TARGETS = [...((D.stocks && D.stocks.items) || []).map((x, i) => ({ name: 
 let found = [];
 function look() {
   const t = q.value.trim().toLowerCase();
-  found = TARGETS.filter(x => !t || (x.name + x.sub).toLowerCase().includes(t)).slice(0, 8);
+  found = [...myTargets(), ...TARGETS].filter(x => !t || (x.name + x.sub).toLowerCase().includes(t)).slice(0, 8);
   hits.replaceChildren(...(found.length ? found.map((x, i) => h("a" + (i ? "" : ".on"), { href: "#" + x.go, onclick: e => { e.preventDefault(); open(x); } }, x.pic, h("b", null, x.name), h("span.sub", null, x.sub))) : [h("p.sub", { style: "padding:4px 10px" }, "찾는 이름이 없습니다. 종목은 site/config/stocks.yaml 에 넣은 회사만 나옵니다.")]));
   hits.hidden = false;
 }
