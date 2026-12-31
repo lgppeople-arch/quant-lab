@@ -106,27 +106,38 @@ const shuffled = n => { const a = Array.from({ length: n }, (_, i) => i); for (l
 const canvas = (w, h2) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h2)); return c; };
 const pen = c => { const g = c.getContext("2d"); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, W, H); return g; };
 const overlap = (a, b, gap) => a[0] < b[0] + b[2] + gap && b[0] < a[0] + a[2] + gap && a[1] < b[1] + b[3] + gap && b[1] < a[1] + a[3] + gap;
-// 이름표. 먼저 놓인 것과 겹치지 않는 첫 자리에 두고, 자리가 없으면 그리지 않는다
-function label(g, o, x, y, spots, placed, boxed) {
+// 이름표. 둘레의 여러 자리 가운데 가깝고, 다른 점 뭉치를 덜 가리고, 잇는 선이 덜 엉키는 곳을 고른다
+const cross = (a, b, c, d) => { const t = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return t(a, b, c) !== t(a, b, d) && t(c, d, a) !== t(c, d, b); };
+const through = (a, b, [x, y, w, hh]) => cross(a, b, [x, y], [x + w, y + hh]) || cross(a, b, [x + w, y], [x, y + hh]);
+const covered = ([ax, ay, aw, ah], [bx, by, bw, bh]) => Math.max(0, Math.min(ax + aw, bx + bw) - Math.max(ax, bx)) * Math.max(0, Math.min(ay + ah, by + bh) - Math.max(ay, by)) / (bw * bh);
+function label(g, o, x, y, rx, ry, { tags, solids, lines, own, boxed, far, limit }) {
   const n = placeName(o.k), a = eok(o.cur) + " ", r = yoy(o.cur, o.prev);
   g.font = `600 13px ${FONT}`; const w1 = g.measureText(n).width; g.font = `500 12.5px ${FONT}`; const wa = g.measureText(a).width, pad = boxed ? 8 : 2, w = Math.max(w1, wa + g.measureText(r).width) + pad * 2, hh = boxed ? 39 : 33;
-  for (const [dx, dy, line] of spots) {
-    const bx = dx < 0 ? x + dx - w : dx > 0 ? x + dx : x - w / 2, by = dy < 0 ? y + dy - hh : dy > 0 ? y + dy : y - hh / 2, me = [bx, by, w, hh];
-    if (bx < box.x + 2 || by < box.y + 2 || bx + w > box.x + box.w - 2 || by + hh > box.y + box.h - 2 || placed.some(q => overlap(me, q, 3))) continue;
-    placed.push(me);
-    if (line) { g.strokeStyle = "rgba(190,205,245,.55)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(clamp(x, bx, bx + w), clamp(y, by, by + hh)); g.stroke(); }
-    const on = place() === o.k;
-    if (boxed) { g.fillStyle = "rgba(13,16,24,.82)"; g.strokeStyle = on ? "#ffcf7d" : "rgba(255,255,255,.10)"; g.lineWidth = 1; g.beginPath(); g.roundRect(bx, by, w, hh, 8); g.fill(); g.stroke(); }
-    const right = !boxed && dx < 0, tx = right ? bx + w - pad : bx + pad, t1 = by + hh / 2 - 8, t2 = by + hh / 2 + 8;
-    g.textBaseline = "middle"; g.lineJoin = "round";
-    const put = (t, px, py, f, c, al) => { g.font = f; g.textAlign = al; if (!boxed) { g.strokeStyle = "rgba(5,7,14,.85)"; g.lineWidth = 3.5; g.strokeText(t, px, py); } g.fillStyle = c; g.fillText(t, px, py); };
-    put(n, tx, t1, `600 13px ${FONT}`, on ? "#ffdf9e" : "#f3f5fa", right ? "right" : "left");
-    const x2 = right ? bx + w - pad - g.measureText("").width : tx, f = `500 12.5px ${FONT}`; g.font = f; const wr = g.measureText(r).width, sx = right ? x2 - wr - wa : tx;
-    put(a, sx, t2, f, "#d5dbe8", "left"); put(r, sx + wa, t2, f, o.cur > o.prev ? css("--up") : o.cur < o.prev ? css("--down") : "#a0a8b8", "left");
-    hits.push({ o, box: me });
-    return true;
+  let best = null;
+  for (const gap of [0, 14, 30, 50, 74, 102, 136, 175]) {
+    if (gap > far || (best && best.cost < gap)) break;
+    for (let q = 0; q < 24; q++) {
+      const c = Math.cos(q * Math.PI / 12), e = Math.sin(q * Math.PI / 12), bx = x + c * (rx + 5 + gap + w / 2) - w / 2, by = y + e * (ry + 5 + gap + hh / 2) - hh / 2, me = [bx, by, w, hh];
+      if (bx < box.x + 2 || by < box.y + 2 || bx + w > box.x + box.w - 2 || by + hh > box.y + box.h - 2 || tags.some(t => overlap(me, t, 3))) continue;
+      const end = [clamp(x, bx, bx + w), clamp(y, by, by + hh)], line = gap > 5 ? [[x, y], end] : null; let cost = gap + 7 * Math.abs(e);
+      for (const t of solids) { if (t === own) continue; const f = covered(me, t); if (f) cost += 26 + 80 * f; if (line && through(...line, t)) cost += 22; }
+      for (const l of lines) { if (line && cross(...line, ...l)) cost += 60; if (through(...l, me)) cost += 45; }
+      if (line) for (const t of tags) if (through(...line, t)) cost += 90;
+      if (cost < limit && (!best || cost < best.cost)) best = { cost, me, line, right: !boxed && c < -.3 };
+    }
   }
-  return false;
+  if (!best) return;
+  const [bx, by] = best.me; tags.push(best.me);
+  if (best.line) { lines.push(best.line); g.strokeStyle = "rgba(190,205,245,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(...best.line[1]); g.stroke(); }
+  const on = place() === o.k;
+  if (boxed) { g.fillStyle = "rgba(13,16,24,.82)"; g.strokeStyle = on ? "#ffcf7d" : "rgba(255,255,255,.10)"; g.lineWidth = 1; g.beginPath(); g.roundRect(bx, by, w, hh, 8); g.fill(); g.stroke(); }
+  const right = best.right, tx = right ? bx + w - pad : bx + pad, t1 = by + hh / 2 - 8, t2 = by + hh / 2 + 8;
+  g.textBaseline = "middle"; g.lineJoin = "round";
+  const put = (t, px, py, f, c, al) => { g.font = f; g.textAlign = al; if (!boxed) { g.strokeStyle = "rgba(5,7,14,.85)"; g.lineWidth = 3.5; g.strokeText(t, px, py); } g.fillStyle = c; g.fillText(t, px, py); };
+  put(n, tx, t1, `600 13px ${FONT}`, on ? "#ffdf9e" : "#f3f5fa", right ? "right" : "left");
+  const x2 = right ? bx + w - pad  : tx, f = `500 12.5px ${FONT}`; g.font = f; const wr = g.measureText(r).width, sx = right ? x2 - wr - wa : tx;
+  put(a, sx, t2, f, "#d5dbe8", "left"); put(r, sx + wa, t2, f, o.cur > o.prev ? css("--up") : o.cur < o.prev ? css("--down") : "#a0a8b8", "left");
+  hits.push({ o, box: best.me });
 }
 const reserved = () => ui.hold.map(e => { const r = e.getBoundingClientRect(), v = ui.fx.getBoundingClientRect(); return [r.left - v.left, r.top - v.top, r.width, r.height]; }).filter(r => r[2]);
 
@@ -228,12 +239,10 @@ function drawWorld() {
   }
   const s0 = at(vec(SEOUL));
   if (s0[2] > 0) { g.globalCompositeOperation = "lighter"; for (const [r, c] of [[34, "rgba(255,190,100,.35)"], [13, "rgba(255,240,210,.95)"]]) { const q = g.createRadialGradient(s0[0], s0[1], 0, s0[0], s0[1], r); q.addColorStop(0, c); q.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = q; g.beginPath(); g.arc(s0[0], s0[1], r, 0, 7); g.fill(); } g.globalCompositeOperation = "source-over"; }
-  const tags = reserved(), balls = [...vis.filter(q => q.r > 5).map(q => [q.x - q.r * .8, q.y - q.r * .8, q.r * 1.6, q.r * 1.6]), [s0[0] - 9, s0[1] - 9, 18, 18]], top = nodes.slice(0, 3), first = nodes.slice(0, small() ? 9 : 20);
-  for (const q of vis.filter(a => first.includes(a.n) || a.n.k === place()).sort((a, b) => (b.n.k === place()) - (a.n.k === place()) || b.n.cur - a.n.cur)) {
-    const d = q.r * .8 + 5, e = q.x < cx ? -1 : 1;
-    const spots = [[e * d, 0], [e * d, -d * .5], [e * d, d * .5], [0, d + 2], [0, -d - 2], [-e * d, 0], [e * (d + 22), d + 10, 1], [e * (d + 22), -d - 10, 1], [-e * (d + 22), d + 10, 1], [-e * (d + 22), -d - 10, 1], [e * (d + 70), 0, 1], [0, d + 46, 1], [e * (d + 22), d + 48, 1], [e * (d + 22), -d - 48, 1], [-e * (d + 60), d + 24, 1], [-e * (d + 100), d + 50, 1], [-e * (d + 70), d + 90, 1], [e * (d + 60), d + 70, 1]], put = block => { const all = [...tags, ...block], n = all.length, ok = label(g, q.n, q.x, q.y, spots, all, true); if (ok) tags.push(all[n]); return ok; };
-    if (!put(balls) && top.includes(q.n)) put([]);      // 큰 나라는 자리가 없으면 다른 뭉치 위에라도 이름을 단다
-  }
+  const solids = vis.map(q => q.solid = [q.x - q.r * .8, q.y - q.r * .8, q.r * 1.6, q.r * 1.6]), first = nodes.slice(0, small() ? 8 : 18), tags = reserved(), lines = [];
+  tags.push([s0[0] - 9, s0[1] - 9, 18, 18]);
+  for (const q of vis.filter(a => first.includes(a.n) || a.n.k === place()).sort((a, b) => (b.n.k === place()) - (a.n.k === place()) || b.n.cur - a.n.cur))
+    label(g, q.n, q.x, q.y, q.r * .85, q.r * .85, { tags, solids, lines, own: q.solid, boxed: true, far: 175, limit: nodes.indexOf(q.n) < 10 || q.n.k === place() ? 200 : 40 });
 }
 function sparkle(t) {
   const g = pen(ui.fx);
@@ -302,13 +311,8 @@ function drawKorea() {
     g.globalAlpha = dim; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(q.x, q.y + 3); g.lineTo(q.x + 3, q.y + 6.5); g.lineTo(q.x, q.y + 10); g.lineTo(q.x - 3, q.y + 6.5); g.fill(); g.globalAlpha = 1;
     q.tall = tall; const bar = [q.x - w / 2, q.y - tall - 3, w, tall + 13]; hits.push({ o: q.o, box: bar }); q.bar = tall > 8 ? bar : [q.x - 4, q.y + 1, 8, 10];
   }
-  const order = [...cols].sort((a, b) => (b.k === S.region) - (a.k === S.region) || b.o.cur - a.o.cur).slice(0, small() ? 10 : 20);
-  placed.push(...order.map(q => q.bar));
-  for (const q of order) {
-    const w = q.wide / 2 + 5, up = -Math.min(q.tall * .5, 60), y = q.y + up;
-    const far = (order.indexOf(q) < 9 ? [26, 48, 76] : [26, 44]).flatMap(d => [[w + d * .7, d * .5, 1], [w + d * .7, -d * .5, 1], [-w - d * .7, d * .5, 1], [-w - d * .7, -d * .5, 1], [w + d * .5, d, 1], [w + d * .5, -d, 1], [-w - d * .5, d, 1], [-w - d * .5, -d, 1], [0, -(q.tall + up) - d, 1], [0, -up + d, 1]]);
-    label(g, q.o, q.x, y, [[w, 0], [-w, 0], [w, -up * .9 + 1], [-w, -up * .9 + 1], [w, up - 8], [-w, up - 8], [0, -up + 13], [0, -(q.tall + up) - 6], ...far], placed, false);
-  }
+  const order = [...cols].sort((a, b) => (b.k === S.region) - (a.k === S.region) || b.o.cur - a.o.cur).slice(0, small() ? 9 : 18), solids = order.map(q => q.bar), lines = [];
+  for (const q of order) label(g, q.o, q.x, q.y - Math.min(q.tall * .5, 60), q.wide / 2, Math.min(q.tall * .5, 60) + 5, { tags: placed, solids, lines, own: q.bar, boxed: false, far: 102, limit: order.indexOf(q) < 12 ? 200 : 60 });
 }
 
 // ---------- 진행 ----------
