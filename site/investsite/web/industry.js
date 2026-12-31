@@ -128,7 +128,7 @@ function label(g, o, x, y, rx, ry, { tags, solids, lines, own, boxed, far, limit
   }
   if (!best) return;
   const [bx, by] = best.me; tags.push(best.me);
-  if (best.line) { lines.push(best.line); g.strokeStyle = "rgba(190,205,245,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(...best.line[1]); g.stroke(); }
+  if (best.line) { lines.push(best.line); g.beginPath(); g.moveTo(x, y); g.lineTo(...best.line[1]); g.strokeStyle = "rgba(5,7,14,.8)"; g.lineWidth = 3.4; g.stroke(); g.strokeStyle = "rgba(226,234,255,.92)"; g.lineWidth = 1.2; g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }      // 떨어진 이름표는 어디 것인지 흰 점과 선으로 잇는다
   const on = place() === o.k;
   if (boxed) { g.fillStyle = "rgba(13,16,24,.82)"; g.strokeStyle = on ? "#ffcf7d" : "rgba(255,255,255,.10)"; g.lineWidth = 1; g.beginPath(); g.roundRect(bx, by, w, hh, 8); g.fill(); g.stroke(); }
   const right = best.right, tx = right ? bx + w - pad : bx + pad, t1 = by + hh / 2 - 8, t2 = by + hh / 2 + 8;
