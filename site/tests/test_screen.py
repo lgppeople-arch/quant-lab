@@ -145,6 +145,14 @@ def test_korean_rows_use_parent_share_and_mark_when_missing():
     assert bool(df.loc["B", "whole"]) and df.loc["B", "ni"] == 20 + 22 - 15 and df.loc["B", "equity"] == 500
     assert not bool(df.loc["C", "whole"])
     assert df.loc["A", "period"] == "2026-09"
+    alone = ({"B": {"equity": 500.0, "ni": float("nan"), "ni0": float("nan")}}, {})     # 지배주주 순이익 줄은 없지만 다른 주주도 없는 회사
+    assert not bool(live.korean_rows(now, fy, before, alone, (2026, "Q3")).set_index("id").loc["B", "whole"])
+
+
+def test_compare_says_when_yahoo_has_nothing():
+    payload = {"fields": ["id", "country", "per", "pbr"], "rows": [["005930", "KR", 5.0, 1.0], ["AAPL", "US", 30.0, 9.0]]}
+    lines = live.compare(payload, pd.DataFrame({"id": ["005930", "AAPL"], "per": [None, 30.0], "pbr": [None, 10.0]}))
+    assert lines[0].startswith("한국: Yahoo 목록에") and "미국 PER: 1곳 비교" in lines[1] and len(lines) == 3
 
 
 # ------------------------------------------------ 미국 자료 읽기

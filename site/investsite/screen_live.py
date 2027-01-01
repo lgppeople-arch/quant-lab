@@ -178,8 +178,8 @@ def korean_rows(now: dict, year: dict, before: dict, parents: tuple[dict, dict],
             mine = p.get("ni") if rep == "FY" else korean_ttm(p["ni"], q["ni"], p["ni0"]) if good(p.get("ni"), q.get("ni"), p.get("ni0")) else None
             if good(mine, p.get("equity")):
                 row["ni"], row["equity"] = mine, p["equity"]
-            else:
-                row["whole"] = True
+            else:   # 지배주주 자본이 총자본과 같으면 다른 주주가 없다는 뜻이라 전체 순이익이 곧 지배주주 몫이다(S-Oil 등)
+                row["whole"] = not (good(p.get("equity"), a.get("total_equity")) and abs(p["equity"] - a["total_equity"]) <= 1e-4 * abs(a["total_equity"]))
         out.append(row)
     return pd.DataFrame(out, columns=BASE_COLUMNS)
 
@@ -359,12 +359,15 @@ def compare(payload: dict, yahoo: pd.DataFrame) -> list[str]:
     df = pd.DataFrame(payload["rows"], columns=payload["fields"]).merge(yahoo, on="id", suffixes=("", "_y"))
     out = []
     for country, name in (("KR", "한국"), ("US", "미국")):
+        seen = len(out)
         for k in ("per", "pbr"):
             d = df[df["country"] == country][[k, f"{k}_y"]].apply(pd.to_numeric, errors="coerce").dropna()
             d = d[d[f"{k}_y"] > 0]
             if len(d):
                 gap = (d[k] / d[f"{k}_y"] - 1).abs()
                 out.append(f"{name} {k.upper()}: {len(d):,}곳 비교, 차이의 가운데값 {gap.median():.1%}, 10% 안에 드는 회사 {(gap <= .1).mean():.0%}")
+        if len(out) == seen and (df["country"] == country).any():
+            out.append(f"{name}: Yahoo 목록에 PER, PBR 값이 없어 대조하지 못했습니다")
     return out
 
 
