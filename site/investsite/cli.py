@@ -2,6 +2,7 @@
 
     uv run investsite sample                 # 가짜 데이터로 화면만 보기 (네트워크 불필요)
     uv run --extra live investsite update    # 실제 데이터로 오늘 화면 만들기 (Mac 에서)
+    uv run --extra live investsite screen    # 전체 종목의 재무 숫자 받기 (분기에 한 번, 처음에는 30분쯤)
     uv run --extra live investsite serve     # 화면을 열고 '내 투자'까지 보기 (Mac 에서, 토스 키 필요)
 """
 
@@ -116,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("sample", help="가짜 데이터로 화면만 만든다")
     u = sub.add_parser("update", help="실제 데이터를 받아 화면을 만들고 오늘 신호를 기록한다")
     u.add_argument("--end", default=None, help="이 날짜 전날까지만 계산(리포트와 대조할 때). 신호는 기록하지 않는다")
+    sub.add_parser("screen", help="종목 찾기에 쓸 전체 상장사의 재무와 업종을 받는다. 분기 실적이 나온 뒤 한 번")
     v = sub.add_parser("serve", help="화면을 열고 토스 계좌로 '내 투자'를 채운다. 이 PC 안에서만 열린다")
     v.add_argument("--port", type=int, default=8787)
     v.add_argument("--no-browser", action="store_true", help="브라우저를 자동으로 열지 않는다")
@@ -125,8 +127,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         return serve(args.out, args.port, not args.no_browser)
 
-    cfg = load_config()
     now = datetime.now().astimezone()
+    if args.command == "screen":
+        from .screen_live import collect
+
+        collect(now)
+        return 0
+
+    cfg = load_config()
     mine = {"local": True}   # 실제 계좌 값은 화면 파일에 넣지 않는다. serve 로 열었을 때만 그 자리에서 받아 온다
     if args.command == "sample":
         from taq.data import synthetic_market
@@ -134,13 +142,17 @@ def main(argv: list[str] | None = None) -> int:
         from exportmap.sample import make_sample
 
         from .mine.sample import sample_account
+        from .screen_sample import sample_screen
         from .stocks_sample import sample_stocks
 
         data, log, name = synthetic_market(), None, "site_sample"
         stocks, mine = stocks_payload(sample_stocks(), load_stock_config(), sample=True), sample_account()
         industry = industry_payload(make_sample(), sample=True, made_on=f"{now:%Y-%m-%d}")
+        screen = sample_screen()
     else:
         from taq.live import load_live
+
+        from .screen_live import load_screen
 
         data = load_live("2005-01-01", args.end or last_closed_end(now))
         log, name = None, "site_check" if args.end else "site"
@@ -149,10 +161,11 @@ def main(argv: list[str] | None = None) -> int:
             log = append_signal(LOG, taq.target, taq.diag["score"], now)
         stocks = {"error": "대조용 화면에는 종목을 넣지 않습니다."} if args.end else build_stocks(now)
         industry = load_industry()
+        screen = {"error": "대조용 화면에는 종목 찾기를 넣지 않습니다."} if args.end else load_screen(now)
 
     payload = build_payload(data, cfg, f"{now:%Y-%m-%d %H:%M}", log)
     payload["stocks"], payload["mine"] = stocks, mine
-    payload["industry"] = industry
+    payload["industry"], payload["screen"] = industry, screen
     note = industry_note(industry, now) if args.command != "sample" else None
     if note:
         industry["note"] = note
@@ -164,6 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     for gap in payload["gaps"]:
         print(f"[주의] {gap}")
     print(f"[수출] {industry.get('error') or industry['months'][-1] + ' 까지' + (', ' + note if note else '')}")
+    print(f"[종목 찾기] {screen.get('error') or str(len(screen['rows'])) + '곳'}")
     print("[종목 요약]")
     print_stocks(stocks)
     print(f"[화면] {page}")

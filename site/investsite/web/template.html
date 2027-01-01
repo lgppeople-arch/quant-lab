@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <title>투자 분석</title>
-<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표, 한국 종목 가치평가, 내 토스 계좌 점검을 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 종목 화면은 역산 DCF, RIM, PER·PBR 범위 위에 지금 주가를 표시하고 업종 안의 체력 점수를 보여 준다. 어두운 배경.">
+<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표, 한국 종목 가치평가, 한국·미국 상장사를 PER·PBR로 거르는 종목 찾기, 내 토스 계좌 점검을 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 종목 화면은 역산 DCF, RIM, PER·PBR 범위 위에 지금 주가를 표시하고 업종 안의 체력 점수를 보여 준다. 어두운 배경.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -28,7 +28,7 @@ a{color:#9cc4ff}
 header{display:flex;align-items:center;gap:10px 16px;padding:12px 18px 10px;flex:none;position:relative;z-index:20}
 header>b{font-size:19px;letter-spacing:-.03em;white-space:nowrap}
 nav{display:flex;gap:2px;background:var(--pill);border:1px solid var(--edge);border-radius:99px;padding:4px;overflow-x:auto;scrollbar-width:none}
-nav a{padding:6px 15px;border-radius:99px;color:var(--sub);text-decoration:none;white-space:nowrap;font-weight:600}
+nav a{flex:none;padding:6px 15px;border-radius:99px;color:var(--sub);text-decoration:none;white-space:nowrap;font-weight:600}
 nav a:hover{color:var(--ink)}nav a[aria-current]{background:var(--pillon);color:#fff}nav a.soon{color:var(--dim);font-weight:500}
 #chips{display:flex;gap:8px;overflow:hidden;flex:1;justify-content:center}
 .chip{display:inline-flex;gap:7px;align-items:baseline;background:var(--pill);border:1px solid var(--edge);border-radius:99px;padding:6px 13px;font-size:13px;white-space:nowrap}
@@ -59,7 +59,7 @@ h1{font-size:16px;line-height:1.4;margin:0;font-weight:600;color:#d5dbe8;text-wr
 .helptext{background:rgba(28,32,42,.94);border:1px solid var(--edge);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:13px;color:#cfd6e4;max-width:760px}
 .warn{border-left:3px solid var(--gold);background:rgba(230,165,60,.08);border-radius:4px 12px 12px 4px;padding:9px 13px;margin:12px 0 0;font-size:13px;color:#dfe4ee}.warn b{color:#ffd48a}
 .seg{display:inline-flex;gap:2px;background:var(--pill);border:1px solid var(--edge);border-radius:99px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.seg button{padding:5px 13px;border-radius:99px;color:var(--sub);text-align:center;white-space:nowrap;font-weight:600;font-size:13px}
+.seg button{flex:none;padding:5px 13px;border-radius:99px;color:var(--sub);text-align:center;white-space:nowrap;font-weight:600;font-size:13px}
 .seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:var(--pillon);color:#fff}
 .tag{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:#232733;color:var(--sub);white-space:nowrap}
 .tag.on{background:var(--gold);color:#1c1202}.tag.ok{background:rgba(70,147,252,.16);color:#9cc4ff}
@@ -232,6 +232,20 @@ details summary{cursor:pointer}
 .xtwo{display:grid;gap:0 6px;align-items:center;width:100%;padding:6px;border-radius:10px;font-size:13.5px;border-top:1px solid rgba(255,255,255,.045)}.xtwo b{display:block;font-weight:700;white-space:nowrap}.xtwo .nm,.xtwo .nm>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xtwo .sub{display:block;font-size:12px}.xtwo .v{text-align:right}
 .xhead.m{margin-top:14px;border-top:1px solid var(--edge);padding-top:14px}.xhead.m b{color:var(--ink);font-size:13.5px}.industry footer{font-size:11.5px;padding:0 6px;margin-top:12px;word-break:keep-all}
 
+/* 종목 찾기 */
+.screen main{display:block}.screen main>.card{margin-bottom:14px}.screen .hero{font-size:66px}.screen .stage{margin:6px 0 4px}.screen .stage .facts{padding-bottom:4px}.xjump{display:none}
+.screen #left .seg{display:flex}.screen #left .seg button{flex:1}.xchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.xchips .tag{padding:6px 12px}.xchips [aria-pressed=true]{background:rgba(70,147,252,.24);color:#cfe2ff}
+.xsels{display:grid;gap:7px;margin-bottom:12px}.xsel{width:100%;background:#0e121c;border:1px solid var(--edge);border-radius:12px;padding:8px 12px}
+.xrange{display:grid;grid-template-columns:108px minmax(0,1fr) 48px 48px;gap:0 7px;align-items:center;padding:5px 0;border-top:1px solid var(--edge);font-size:13px;font-weight:600}.xrange i{font-style:normal;font-weight:500;color:var(--dim);font-size:11.5px;margin-left:4px}.xrange>span{white-space:nowrap;letter-spacing:-.03em}
+.xrhead{border:0;color:var(--sub);font-size:12px;font-weight:500;padding-bottom:3px}.xrhead span:nth-child(n+3){text-align:center}.xhist{width:100%;height:22px;display:block}
+.xrange input{width:100%;background:#0e121c;border:1px solid var(--edge);border-radius:9px;padding:5px 4px;text-align:center;font-weight:600}.xrange input::placeholder{color:var(--dim)}.xrange input:not(:placeholder-shown){border-color:rgba(70,147,252,.6);background:rgba(70,147,252,.13)}
+.xcheck{display:flex;gap:9px;align-items:center;padding:7px 0 0;font-size:13px;cursor:pointer}.xcheck input{width:17px;height:17px;accent-color:var(--blue);margin:0;flex:none}
+.xmap2{padding:14px 16px 10px}.xplot{height:clamp(240px,36vh,400px);margin-top:8px;position:relative}.xplot canvas{position:absolute;inset:0;width:100%;height:100%}
+.xlist{padding:8px 12px 14px}.xlist .scroll{overflow-x:auto}.xtable thead th{position:static}.xtable th button{font-weight:600;color:var(--sub);white-space:nowrap}.xtable th[aria-sort] button{color:var(--ink)}.xtable th,.xtable td{padding:8px 7px}.xtable .who b{max-width:210px;overflow:hidden;text-overflow:ellipsis;font-size:14px}.xtable .xon{font-weight:800}
+.xpeer{display:grid;grid-template-columns:76px minmax(0,1fr) 62px 62px;gap:0 9px;align-items:center;padding:7px 0;border-top:1px solid var(--edge);font-size:13px;text-align:right;white-space:nowrap}.xpeer>:first-child{text-align:left}.xphead{border:0;font-size:12px;color:var(--sub);padding:0 0 3px}.xphead>:nth-child(2){text-align:center}
+.xbar{position:relative;height:6px;border-radius:9px;background:linear-gradient(90deg,#2f6bd0,#3a3f4d)}.xbar.rev{background:linear-gradient(90deg,#3a3f4d,#2f6bd0)}.xbar i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff9}
+.cta.ghost{background:var(--pillon);box-shadow:none;margin-top:8px}
+
 @media(max-width:1360px){#chips{display:none}#find{margin-left:auto}}
 @media(max-width:1300px){.top1{grid-template-columns:1fr}.grid6.wide{grid-template-columns:repeat(3,1fr)}.port{grid-template-columns:1fr}}
 @media(max-width:1180px){.hist,.map{grid-column:1/-1}.c4{grid-column:span 6}.flow{grid-template-columns:minmax(0,1fr) 40px 270px}.flow #wires{width:40px}.half,.top1{grid-template-columns:1fr}}
@@ -243,6 +257,7 @@ details summary{cursor:pointer}
  .flow{display:flex;flex-direction:column}.flow #chart{height:360px}.flow #wires{display:none}.stock main,.stock main.scrolls{display:block}.tree{height:340px;margin-bottom:14px}
  .stock.one #left{order:3}.stock.one #right{order:2}.pickstock{display:block;width:100%;background:var(--pill);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
  .mine{display:flex!important}.scrollpage{overflow:visible}.mine>*{width:100%}.minehead{order:-2}.counts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.port2 .tree{height:340px}.seg a{padding:9px 14px}
+ .xjump{display:inline-block;padding:9px 14px}.xrange input{padding:9px 4px}.screen .card{margin-bottom:14px}.screen .title{margin-top:4px}
  .listcard .scroll{overflow-x:auto}.seg button{padding:9px 14px}.pick{padding-block:12px}.hist .scroll{max-height:none}.hist h2{flex-wrap:wrap}.hist h2 .sub{margin-left:0}.warn{margin-top:10px}
  .industry .xstage{position:relative;order:-1;height:min(78vh,640px);margin:0 -14px 12px}.industry .card{margin-bottom:12px}.xstage canvas{top:0;height:100%}.xmid{padding:0 8px}.xmonths{height:92px}.xmonths span{font-size:11px}.xkey{bottom:98px;font-size:11px}.xrow{height:38px;font-size:14px}.xrow.item{height:34px}.xtwo{padding:9px 6px}.xrow,.xhead{grid-template-columns:minmax(0,1fr) 56px 64px 66px}.xhead.r,.xtwo{grid-template-columns:minmax(0,1fr) 56px 74px 74px}.xzoom button{width:44px;height:44px}
 }
