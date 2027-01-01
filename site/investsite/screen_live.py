@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import os
 from datetime import date, datetime, timedelta
+from functools import partial
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -308,7 +309,7 @@ def yahoo_pages(query) -> list[dict]:
     out: list[dict] = []
     while True:
         _yahoo.wait()
-        res = http.call_with_retry(lambda n=len(out): yf.screen(query, offset=n, size=250, sortField="ticker", sortAsc=True), source="yahoo")
+        res = http.call_with_retry(partial(yf.screen, query, offset=len(out), size=250, sortField="ticker", sortAsc=True), source="yahoo")
         quotes = res.get("quotes") or []
         out += quotes
         if not quotes or len(out) >= int(res.get("total") or 0):
