@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <title>투자 분석</title>
-<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표, 한국 업종 히트맵과 실적 반응 지도, 종목 가치평가, 내 토스 계좌 점검을 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 종목 화면은 역산 DCF, RIM, PER·PBR 범위 위에 지금 주가를 표시하고 업종 안의 체력 점수를 보여 준다. 어두운 배경.">
+<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표, 한국 업종 히트맵과 실적 반응 지도, 삼성전자와 SK하이닉스의 반도체 공장 증설 일정, 종목 가치평가, 내 토스 계좌 점검을 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 종목 화면은 역산 DCF, RIM, PER·PBR 범위 위에 지금 주가를 표시하고 업종 안의 체력 점수를 보여 준다. 어두운 배경.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -261,6 +261,22 @@ details summary{cursor:pointer}
 .equads .gu{right:14px;top:14px}.equads .gd{right:14px;bottom:32px}.equads .bu{left:50px;top:14px}.equads .bd{left:50px;bottom:32px}.equads .gd,.equads .bu{border-color:rgba(230,165,60,.55);color:#ffd48a}
 .erow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(50px,1fr) 62px 58px 62px;gap:0 10px;align-items:center;padding:9px 0;border-top:1px solid var(--edge);text-align:right}.erow>:first-child{text-align:left}.erow b{white-space:nowrap}.erow .dv{min-width:0}.eright .who .sub{max-width:none}.erow .sub{display:block;font-size:12px}.ehead{border:0;padding:2px 0 6px;font-size:12px;color:var(--sub)}.eall{background:rgba(255,255,255,.04);border-radius:10px;padding-inline:8px;margin-inline:-8px}
 
+/* 산업: 반도체 증설 */
+:root{--c-samsung:#4693fc;--c-hynix:#ea6c2a}.c-samsung{--c:var(--c-samsung)}.c-hynix{--c:var(--c-hynix)}
+.fabpage{display:grid;grid-template-columns:minmax(0,1fr) 348px;grid-template-rows:auto minmax(0,1fr);gap:10px 14px;padding:0 18px 16px}.fabpage main,.fabpage aside{min-height:0}.fabpage main>*+*{margin-top:14px}
+.fdot{display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--c);margin-right:7px}
+.fgantt{min-width:860px}.frow{display:grid;grid-template-columns:118px minmax(0,1fr);width:100%;align-items:stretch;border-radius:10px;text-align:left}button.frow:hover{background:rgba(255,255,255,.035)}button.frow[aria-pressed=true]{background:var(--row)}
+.fname{padding:5px 8px;line-height:1.25}.fname b,.fname .sub{display:block;white-space:nowrap}.fname,.fhead>span{position:sticky;left:0;z-index:2;background:#171d2b;border-radius:8px}[aria-pressed=true] .fname{background:var(--row)}.fyear td:first-child{white-space:nowrap}.fname b{font-size:13.5px;letter-spacing:-.03em}.fname .sub{font-size:11.5px}
+.ftrack{position:relative;min-height:42px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 1px,transparent 1px 20%)}.ftrack>i{position:absolute;font-style:normal;top:8px;bottom:8px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:600;letter-spacing:-.03em}
+.fbuild{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,#141823),color-mix(in srgb,var(--c) 58%,#141823));border-radius:7px;padding:0 10px;color:#fff}.ftrack .fsetup{background:var(--c);border-radius:7px;justify-content:center;color:#080b12;font-size:11.5px;box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.ftrack .fmass{right:0;padding-left:9px;color:#dbe2ef;font-weight:500;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,transparent),transparent 70%);border-left:2px solid var(--c);margin-left:3px}
+.ftrack>.fnow{width:1px;top:0;bottom:0;background:#e9edf6;opacity:.75}.fhead{font-size:12px;color:var(--sub)}.fhead>span{padding:22px 8px 0}.fhead .ftrack{min-height:42px;background:none}.fhead .ftrack>*{position:absolute;text-align:center}.fy{top:2px;color:var(--ink);font-weight:700;font-size:13px}.fq{top:23px;font-size:11px}.ftoday{top:2px;transform:translateX(5px);font-size:11px;color:#0a0c12;background:#e9edf6;border-radius:99px;padding:0 7px;line-height:17px}
+.fco{display:flex;gap:4px 8px;align-items:center;padding:9px 8px 3px;border-top:1px solid var(--edge)}.fco .fdot{margin:0}.fco .sub{margin-left:4px}.fco b{font-size:14px}
+.fabpage .legend{margin-top:10px}.legend .k1{background:#33558b}.legend .k2{background:#a9c8f8}.legend .k3{background:none;border-left:2px solid #a9c8f8;border-radius:0}.legend .fdot{border-radius:9px}
+.fchart{height:236px;margin:4px 0 8px}.fchart text{font-size:12px;fill:var(--sub)}.fchart .fv{fill:var(--ink);font-weight:700;font-size:13px}.fchart svg{display:block;overflow:visible}.fyear td .sub{font-size:11.5px}
+.fbig{font-size:20px;letter-spacing:-.03em}.fst{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;background:#232733;color:var(--sub)}.fst.same{background:color-mix(in srgb,var(--mint) 20%,transparent);color:#a6efd6}.fst.diff{background:rgba(230,165,60,.2);color:#ffd48a}
+.fcheck{border-top:1px solid var(--edge);padding:10px 0;font-size:13px;display:grid;gap:3px;word-break:keep-all}.fdiff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;width:100%;padding:8px;border-radius:10px;font-size:13px;border-top:1px solid var(--edge);word-break:keep-all}.fdiff .sub{grid-column:1/-1}button.fdiff:hover{background:rgba(255,255,255,.045)}
+
 @media(max-width:1360px){#chips{display:none}#find{margin-left:auto}}
 @media(max-width:1300px){.top1{grid-template-columns:1fr}.grid6.wide{grid-template-columns:repeat(3,1fr)}.port{grid-template-columns:1fr}}
 @media(max-width:1520px){.etable :is(th,td):nth-child(5){display:none}}
@@ -275,7 +291,7 @@ details summary{cursor:pointer}
  .stock.one #left{order:3}.stock.one #right{order:2}.pickstock{display:block;width:100%;background:var(--pill);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
  .mine{display:flex!important}.scrollpage{overflow:visible}.mine>*{width:100%}.minehead{order:-2}.counts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.port2 .tree{height:340px}.seg a{padding:9px 14px}
  .listcard .scroll{overflow-x:auto}.seg button{padding:9px 14px}.pick{padding-block:12px}.hist .scroll{max-height:none}.hist h2{flex-wrap:wrap}.hist h2 .sub{margin-left:0}.warn{margin-top:10px}
- .heatpage main{order:0;margin-bottom:12px}.heathead{margin-bottom:10px}.heatmapbox{height:min(120vw,76vh);flex:none}.earnpage>*{margin-bottom:12px;width:100%}.eright{order:0}.elist{order:1}.emap canvas{height:min(104vw,460px)}.etable .who .sub{max-width:130px}
+ .heatpage main{order:0;margin-bottom:12px}.heathead{margin-bottom:10px}.heatmapbox{height:min(120vw,76vh);flex:none}.earnpage>*{margin-bottom:12px;width:100%}.fabpage main{order:0;margin-bottom:14px}.eright{order:0}.elist{order:1}.emap canvas{height:min(104vw,460px)}.etable .who .sub{max-width:130px}
  .industry .xstage{position:relative;order:-1;height:min(78vh,640px);margin:0 -14px 12px}.industry .card{margin-bottom:12px}.xstage canvas{top:0;height:100%}.xmid{padding:0 8px}.xmonths{height:92px}.xmonths span{font-size:11px}.xkey{bottom:98px;font-size:11px}.xrow{height:38px;font-size:14px}.xrow.item{height:34px}.xtwo{padding:9px 6px}.xrow,.xhead{grid-template-columns:minmax(0,1fr) 56px 64px 66px}.xhead.r,.xtwo{grid-template-columns:minmax(0,1fr) 56px 74px 74px}.xzoom button{width:44px;height:44px}
 }
 @media(max-width:600px){
@@ -297,7 +313,7 @@ details summary{cursor:pointer}
  <div id="find" role="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.4 3.4"/></svg><input id="q" type="search" placeholder="종목, 업종, 수출 품목 찾기" aria-label="종목, 업종, 수출 품목, 나라, 신호 찾기" autocomplete="off"><div id="hits" hidden></div></div>
  <select id="colors" aria-label="오름과 내림 색"><option value="kr">색: 한국식</option><option value="us">색: 미국식</option><option value="cvd">색: 색약 배려</option></select>
 </header>
-<div id="sample" hidden>예시 데이터입니다. 가짜 시장, 가짜 회사, 가짜 실적, 가짜 수출액으로 만든 값이라 실제 시장 상태도, 실제 회사도, 실제 수출 통계도, TAQ의 실제 성적도 아닙니다.</div>
+<div id="sample" hidden>예시 데이터입니다. 가짜 시장, 가짜 회사, 가짜 실적, 가짜 수출액으로 만든 값이라 실제 시장 상태도, 실제 회사도, 실제 수출 통계도, TAQ의 실제 성적도 아닙니다. 산업의 '반도체 증설'만 그림에서 옮긴 숫자입니다.</div>
 <div id="view"></div>
 <div id="tip" hidden></div>
 <script>/*VENDOR*/</script>

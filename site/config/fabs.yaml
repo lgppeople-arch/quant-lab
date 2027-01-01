@@ -1,0 +1,140 @@
+# 산업 메뉴 '반도체 증설' 화면의 숫자. 새 그림이나 공시가 나오면 이 파일만 고치면 된다.
+#
+# 출처: Paul이 2027-01-01에 올린 그림. 그림에 만든 곳이 적혀 있지 않아 "출처 확인 전, 최신 공시로 갱신 필요".
+# build, setup: [시작, 끝]. 2026년 1분기 시작이 0, 한 분기가 1. 그림의 막대 위치를 재서 적었다.
+#   막대 끝과 글자가 한 분기쯤 어긋나는 곳이 있어 글자(done)를 따로 적는다.
+# max: 월 최대 생산량(천 장, 300mm 웨이퍼). 그림의 "Max 300K". 그림에 없으면 비운다.
+# check: 공개 자료와 대조한 것. same 맞음 / diff 다름 / none 확인 못 함
+
+source: 올려 주신 그림(만든 곳이 적혀 있지 않음)
+added: 2027-01-01
+checked: 2027-01-01
+start_year: 2026
+
+companies:
+  samsung:
+    name: 삼성전자
+    code: "005930"
+    yearly: {2026: 16000, 2027: 16700, 2028: 19600, 2029: 23200, 2030: 27500}   # 천 장
+    increase: {2027: 700, 2028: 2900, 2029: 3600, 2030: 4300, total: 11500}       # 그림 아래 표. 위 숫자와 맞는지 검사한다
+    final: {year: 2036, max: 49000}
+  hynix:
+    name: SK하이닉스
+    code: "000660"
+    yearly: {2026: 11200, 2027: 12000, 2028: 13300, 2029: 15500, 2030: 19800}
+    increase: {2027: 800, 2028: 1300, 2029: 2200, 2030: 4300, total: 8600}
+    final: {year: 2033, max: 28500}
+
+sources:
+  mt0629: [머니투데이, 2026-06-29, "https://www.mt.co.kr/industry/2026/06/29/2026062914090099240"]
+  mt0719: [머니투데이, 2026-07-19, "https://www.mt.co.kr/industry/2026/07/19/2026071613091973762"]
+  hk0713: [헤럴드경제, 2026-07-13, "https://biz.heraldcorp.com/article/10806815"]
+  et0712: [전자신문, 2026-07-12, "https://www.etnews.com/20260712000039"]
+  zd0721: [지디넷코리아, 2026-07-21, "https://zdnet.co.kr/view/?no=20260721095740"]
+  zd0807: [지디넷코리아, 2026-08-07, "https://zdnet.co.kr/view/?no=20260807164200"]
+  ge1222: [녹색경제신문, 2026-12-22, "https://www.greened.kr/news/articleView.html?idxno=358303"]
+  er1119: [이코노믹리뷰, 2026-11-19, "https://www.econovill.com/news/articleView.html?idxno=757876"]
+  tr0514: [이코노미트리뷴, 2026-05-14, "https://www.economytribune.co.kr/news/articleView.html?idxno=3902635"]
+  me1022: [메트로신문, 2026-10-22, "https://www.metroseoul.co.kr/article/20261022500509"]
+
+fabs:
+  - id: p5-1
+    company: samsung
+    name: P5 Fab1
+    place: 평택
+    done: 27년 7월 완공
+    build: [0.15, 6.83]
+    setup: [6.90, 8.65]
+    mass: 28년 1분기
+    max: 300
+    check:
+      - {what: 완공, mine: 27년 7월, state: same, found: "1단계 마감공사와 생산 지원시설 공사가 27년 7월 말에 끝날 예정입니다. 건물 전체의 계약상 완공일은 28년 7월 말입니다.", src: ge1222}
+      - {what: 양산, mine: 28년 1분기, state: same, found: 28년 가동 예상, src: mt0629}
+      - {what: 월 최대, mine: 30만 장, state: same, found: 월 30만 장 추산, src: mt0629}
+  - id: p5-2
+    company: samsung
+    name: P5 Fab2 (P6L)
+    place: 평택
+    done: 28년 말 완공 예상
+    build: [3.70, 11.10]
+    setup: [11.17, 13.10]
+    mass: 29년 1~2분기
+    max: 360
+    check:
+      - {what: 완공, mine: 28년 말, state: none, found: 완공 시점을 적은 자료를 찾지 못했습니다.}
+      - {what: 양산, mine: 29년 1~2분기, state: same, found: 29년 가동 예상, src: hk0713}
+      - {what: 월 최대, mine: 36만 장, state: diff, found: 월 30만 장. 그림이 6만 장 많습니다., src: mt0629}
+  - id: yongin-1
+    company: samsung
+    name: 용인 Fab1
+    place: 용인
+    done: 29년 초 완공 예상
+    build: [6.73, 13.83]
+    setup: [13.87, 15.74]
+    mass: 29년 4분기
+    max: 360
+    check:
+      - {what: 완공, mine: 29년 초, state: diff, found: 29년 10월. 그림이 반년 넘게 빠릅니다., src: mt0719}
+      - {what: 양산, mine: 29년 4분기, state: same, found: 29년 가동 목표, src: et0712}
+      - {what: 월 최대, mine: 36만 장, state: none, found: 생산량을 적은 자료를 찾지 못했습니다.}
+  - id: yongin-2
+    company: samsung
+    name: 용인 Fab2
+    place: 용인
+    done: 30년 말 완공 예상
+    build: [8.50, 19.68]
+    setup: null
+    mass: null
+    max: null
+    check:
+      - {what: 완공, mine: 30년 말, state: none, found: 일정을 적은 자료를 찾지 못했습니다.}
+  - id: y1-1
+    company: hynix
+    name: Y1 Fab1-1
+    place: 용인
+    done: 27년 2월 완공
+    build: [0.30, 5.40]
+    setup: [5.48, 7.24]
+    mass: 27년 4분기
+    max: 180
+    check:
+      - {what: 완공, mine: 27년 2월, state: same, found: 첫 클린룸을 27년 2월에 엽니다., src: me1022}
+      - {what: 양산, mine: 27년 4분기, state: same, found: 첫 양산 웨이퍼를 27년 4분기에 낼 계획, src: er1119}
+      - {what: 월 최대, mine: 18만 장, state: same, found: "클린룸 하나에 월 6만 장, 여섯 개 모두 월 36만 장. 절반이면 18만 장입니다.", src: mt0629}
+  - id: y1-2
+    company: hynix
+    name: Y1 Fab1-2
+    place: 용인
+    done: 28년 초 완공 예상
+    build: [3.63, 9.46]
+    setup: [9.52, 11.45]
+    mass: 28년 4분기
+    max: 180
+    check:
+      - {what: 완공, mine: 28년 초, state: none, found: "26년 8월 착공 예정이었고 완공 시점은 찾지 못했습니다. 1기 팹의 나머지 클린룸은 30년 말까지 차례로 짓습니다.", src: tr0514}
+      - {what: 월 최대, mine: 18만 장, state: same, found: "클린룸 하나에 월 6만 장, 세 개면 18만 장입니다.", src: mt0629}
+  - id: y1-f2
+    company: hynix
+    name: Y1 Fab2
+    place: 용인
+    done: 29년 말 완공 예상
+    build: [8.36, 14.95]
+    setup: [15.05, 17.02]
+    mass: 30년 1~2분기
+    max: 360
+    check:
+      - {what: 착공, mine: 28년 1분기, state: diff, found: 27년 7월 착공. 회사는 이 공장을 Y2라고 부릅니다., src: zd0807}
+      - {what: 완공, mine: 29년 말, state: diff, found: "첫 클린룸은 29년 6월로 더 빠릅니다. 투자는 31년 10월까지 나눠서 합니다.", src: zd0807}
+      - {what: 월 최대, mine: 36만 장, state: none, found: 생산량을 적은 자료를 찾지 못했습니다.}
+
+# 용인 클러스터가 모두 지어지는 해
+final_check:
+  - {company: samsung, what: 용인 완공, mine: 2036년, state: diff, found: 회사 목표는 2040년입니다., src: zd0721}
+  - {company: hynix, what: 용인 완공, mine: 2033년, state: same, found: 네 번째 팹의 첫 클린룸 목표가 2033년입니다., src: me1022}
+
+# 공개 자료에는 있는데 그림의 공장 일정에는 없는 공장
+missing:
+  - {company: samsung, name: 평택 P4, text: "남은 증설 월 10만 장, 26년 준공 예정", src: mt0629}
+  - {company: samsung, name: 광주 1기, text: 30년까지 구축 계획, src: zd0721}
+  - {company: hynix, name: 청주 M15X, text: "월 8만 장, 26년 1분기부터 웨이퍼 투입", src: mt0629}
+  - {company: hynix, name: 청주 M17, text: "낸드, 첫 클린룸 28년 12월", src: zd0807}

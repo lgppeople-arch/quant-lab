@@ -466,6 +466,8 @@ function score() {
 
 /*EARN*/
 
+/*FABS*/
+
 // ---------------------------------------------------------------- 메뉴와 찾기
 const soon = (step, what, link) => () => view.replaceChildren(h("div.soonbox", null, h("h1", null, "아직 만들지 않은 화면입니다"), h("p.sub", null, `${step}단계에서 만듭니다: ${what}`), link));
 const PAGES = [
@@ -494,7 +496,7 @@ document.getElementById("chips").append(...[
 
 const q = document.getElementById("q"), hits = document.getElementById("hits");
 const TARGETS = [...((D.stocks && D.stocks.items) || []).map((x, i) => ({ name: x.name, sub: x.code, go: "stock/" + x.code, pic: badge(x.name, i, "s") })),
-  ...D.signals.map(x => ({ name: x.name, sub: "신호", go: "market", sig: x.key, pic: h("span.logo.s", { style: "background:#5b4318" }, "신") })), ...heatTargets(), ...industryTargets()];
+  ...D.signals.map(x => ({ name: x.name, sub: "신호", go: "market", sig: x.key, pic: h("span.logo.s", { style: "background:#5b4318" }, "신") })), ...heatTargets(), ...industryTargets(), ...fabsTargets()];
 let found = [];
 function look() {
   const t = q.value.trim().toLowerCase();
