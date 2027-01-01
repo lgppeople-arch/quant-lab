@@ -18,6 +18,7 @@ def build_html(payload: dict) -> str:
         "/*VALUE*/": (WEB / "value.js").read_text(encoding="utf-8"),
         "/*APP*/": (WEB / "app.js").read_text(encoding="utf-8")
         .replace("/*STOCK*/", (WEB / "stock.js").read_text(encoding="utf-8"))
+        .replace("/*SCREEN*/", (WEB / "screen.js").read_text(encoding="utf-8"))
         .replace("/*MINE*/", (WEB / "mine.js").read_text(encoding="utf-8"))
         .replace("/*INDUSTRY*/", (WEB / "industry.js").read_text(encoding="utf-8")),
         "/*DATA*/": f"const DATA={data};" + (map_script() if "months" in payload.get("industry", {}) else ""),
