@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <title>투자 분석</title>
-<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표, 한국 종목 가치평가, 내 토스 계좌 점검을 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 종목 화면은 역산 DCF, RIM, PER·PBR 범위 위에 지금 주가를 표시하고 업종 안의 체력 점수를 보여 준다. 어두운 배경.">
+<meta name="claude:search" content="나스닥100 비중 모델 TAQ의 시장 신호등과 성적표, 한국 업종 히트맵과 실적 반응 지도, 종목 가치평가, 내 토스 계좌 점검을 보는 개인용 화면. 지금 추세와 권장 비중, 켜진 경고와 이유를 지수 차트 위 색 띠로 보여 주고, 성적표에서 모델과 QQQ의 누적수익, 낙폭, 신호 이력을 비교한다. 종목 화면은 역산 DCF, RIM, PER·PBR 범위 위에 지금 주가를 표시하고 업종 안의 체력 점수를 보여 준다. 어두운 배경.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -232,8 +232,39 @@ details summary{cursor:pointer}
 .xtwo{display:grid;gap:0 6px;align-items:center;width:100%;padding:6px;border-radius:10px;font-size:13.5px;border-top:1px solid rgba(255,255,255,.045)}.xtwo b{display:block;font-weight:700;white-space:nowrap}.xtwo .nm,.xtwo .nm>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xtwo .sub{display:block;font-size:12px}.xtwo .v{text-align:right}
 .xhead.m{margin-top:14px;border-top:1px solid var(--edge);padding-top:14px}.xhead.m b{color:var(--ink);font-size:13.5px}.industry footer{font-size:11.5px;padding:0 6px;margin-top:12px;word-break:keep-all}
 
+/* 산업: 업종 히트맵 */
+.seg>*{flex:none}.subnav a{font-size:13px;padding:5px 13px}.grow{flex:1 1 340px}.from{white-space:nowrap}
+.heatpage{display:grid;grid-template-columns:minmax(0,1fr) 322px;grid-template-rows:auto minmax(0,1fr);gap:8px 12px;padding:0 14px 14px}
+.heathead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.heathead h1{font-size:15px}
+.heatpage main{display:flex;flex-direction:column;gap:6px;min-height:0}.heatmapbox{position:relative;flex:1;min-height:300px;border-radius:12px;overflow:hidden;background:#05060a}
+.crumb{display:flex;gap:10px;align-items:center}.crumb button{color:#9cc4ff;font-weight:600}.crumb b{font-size:16px}
+.hkey{display:flex;gap:7px;align-items:center;font-size:11.5px;color:var(--sub);white-space:nowrap}.hkey i{display:block;width:120px;height:8px;border-radius:9px}
+.secbox{position:absolute;background:#10131c;border:1px solid rgba(255,255,255,.07);border-radius:8px}
+.hsec,.hsub{position:absolute;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;font-size:12px;height:20px;padding:0 4px;letter-spacing:-.03em}.hsec b{overflow:hidden;text-overflow:ellipsis}.hsec span,.hsub span{flex:none}.hsec span{font-weight:700}.hsec:hover b{text-decoration:underline}.hsec.still,.hsub{cursor:default}.hsec.still:hover b{text-decoration:none}
+.hsub{font-size:10.5px;height:15px;color:#aeb7c8;padding:0 2px}.hsub b{font-weight:500;overflow:hidden;text-overflow:ellipsis}.hsub span{font-weight:600}
+.cellbox{position:absolute;border-radius:4px;overflow:hidden;padding:3px 4px;font-style:normal;color:#fff;line-height:1.2;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}.cellbox.xl{padding:9px 11px;border-radius:7px}
+.cellbox b{display:block;letter-spacing:-.045em;white-space:nowrap}.cellbox span{display:block;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.cellbox em{position:absolute;left:5px;bottom:4px;font-style:normal;opacity:.92;white-space:nowrap}.cellbox.xl em{left:11px;bottom:9px}
+.cellbox:hover,.cellbox[aria-selected=true]{outline:2px solid #fff;outline-offset:-2px;z-index:2;filter:brightness(1.12)}
+.srow{display:grid;width:calc(100% + 12px);margin:0 -6px;padding:6px;grid-template-columns:minmax(0,1fr) 46px 62px 62px;gap:0 9px;align-items:center;border-radius:10px}.srow:hover{background:rgba(255,255,255,.045)}.srow[aria-pressed=true]{background:var(--row)}
+.srow .nm b,.srow .nm .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srow .nm .sub,.srow .v .sub{font-size:11.5px;display:block}.srow .v{text-align:right;white-space:nowrap}.srow .dv{min-width:0;height:6px}.srow.co{grid-template-columns:minmax(0,1fr) 64px 66px;padding-block:5px}.srow.co>.sub{text-align:right}
+
+/* 산업: 실적 반응 지도 */
+.earnpage{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,38%);gap:12px 14px;padding:0 18px 24px;align-content:start;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2c3242 transparent}
+.etime,.efilter{grid-column:1/-1}.etime{padding:14px 18px 8px}.edates{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.epick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.epick input,.efind input{background:#0e121c;border:1px solid var(--edge);border-radius:99px;padding:6px 13px;font-size:13px}.efind input{width:210px}
+.etime .box{position:relative;height:66px;margin-top:12px;touch-action:none;cursor:crosshair}.etime .box>svg{width:100%;height:100%;display:block}.etime rect{fill:#2f4d7c}.etime rect.in{fill:#5b9dfa}
+.etime .win{position:absolute;top:-5px;bottom:-3px;background:rgba(70,147,252,.13);border:1px solid rgba(70,147,252,.7);border-radius:7px;cursor:grab;box-shadow:0 0 24px rgba(70,147,252,.2)}.etime .win i{position:absolute;top:50%;width:5px;height:24px;margin-top:-12px;border-radius:9px;background:var(--blue);cursor:ew-resize}.etime .win i::after{content:"";position:absolute;inset:-22px -11px}.etime .win i:first-child{left:-3px}.etime .win i:last-child{right:-3px}
+.echips{display:flex;flex-wrap:wrap;gap:7px}.echips button{border:1px solid var(--edge);background:var(--pill);border-radius:99px;padding:6px 13px;font-weight:600;font-size:13px;color:#d3d9e6}.echips button span{color:var(--sub);font-weight:500;margin-left:3px}.echips button:hover{background:var(--row)}.echips [aria-pressed=true]{background:#e9edf6;color:#0a0c12}.echips [aria-pressed=true] span{color:#3c4558}
+.elist{padding:16px 10px 12px}.etop{padding:0 8px 10px}.etop small{font-size:15px;color:var(--sub);margin-left:4px;font-weight:600}.mini{display:grid;grid-template-columns:44px 64px;gap:8px;align-items:center;justify-content:end}.mini .dv{min-width:0;height:6px}.mini b{text-align:right}
+.etable th button{font-weight:600;white-space:nowrap}.etable th[aria-sort] button{color:#fff}.etable td .sub{font-size:12px}.etable td{padding-block:8px}.eright{align-self:start}
+.emap{position:relative;margin:10px 0 8px}.emap canvas{width:100%;height:clamp(340px,calc(100vh - 500px),560px);display:block}.equads span{position:absolute;background:rgba(14,17,26,.82);border:1px solid var(--edge);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--sub);pointer-events:none}.equads b{color:var(--ink)}
+.equads .gu{right:14px;top:14px}.equads .gd{right:14px;bottom:32px}.equads .bu{left:50px;top:14px}.equads .bd{left:50px;bottom:32px}.equads .gd,.equads .bu{border-color:rgba(230,165,60,.55);color:#ffd48a}
+.erow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(50px,1fr) 62px 58px 62px;gap:0 10px;align-items:center;padding:9px 0;border-top:1px solid var(--edge);text-align:right}.erow>:first-child{text-align:left}.erow b{white-space:nowrap}.erow .dv{min-width:0}.eright .who .sub{max-width:none}.erow .sub{display:block;font-size:12px}.ehead{border:0;padding:2px 0 6px;font-size:12px;color:var(--sub)}.eall{background:rgba(255,255,255,.04);border-radius:10px;padding-inline:8px;margin-inline:-8px}
+
 @media(max-width:1360px){#chips{display:none}#find{margin-left:auto}}
 @media(max-width:1300px){.top1{grid-template-columns:1fr}.grid6.wide{grid-template-columns:repeat(3,1fr)}.port{grid-template-columns:1fr}}
+@media(max-width:1520px){.etable :is(th,td):nth-child(5){display:none}}
+@media(max-width:1380px){.etable .mini .dv{display:none}.etable .mini{grid-template-columns:auto}}
 @media(max-width:1180px){.hist,.map{grid-column:1/-1}.c4{grid-column:span 6}.flow{grid-template-columns:minmax(0,1fr) 40px 270px}.flow #wires{width:40px}.half,.top1{grid-template-columns:1fr}}
 @media(max-width:1080px){
  html,body{height:auto}body{overflow:auto;display:block}
@@ -244,10 +275,13 @@ details summary{cursor:pointer}
  .stock.one #left{order:3}.stock.one #right{order:2}.pickstock{display:block;width:100%;background:var(--pill);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
  .mine{display:flex!important}.scrollpage{overflow:visible}.mine>*{width:100%}.minehead{order:-2}.counts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.port2 .tree{height:340px}.seg a{padding:9px 14px}
  .listcard .scroll{overflow-x:auto}.seg button{padding:9px 14px}.pick{padding-block:12px}.hist .scroll{max-height:none}.hist h2{flex-wrap:wrap}.hist h2 .sub{margin-left:0}.warn{margin-top:10px}
+ .heatpage main{order:0;margin-bottom:12px}.heathead{margin-bottom:10px}.heatmapbox{height:min(120vw,76vh);flex:none}.earnpage>*{margin-bottom:12px;width:100%}.eright{order:0}.elist{order:1}.emap canvas{height:min(104vw,460px)}.etable .who .sub{max-width:130px}
  .industry .xstage{position:relative;order:-1;height:min(78vh,640px);margin:0 -14px 12px}.industry .card{margin-bottom:12px}.xstage canvas{top:0;height:100%}.xmid{padding:0 8px}.xmonths{height:92px}.xmonths span{font-size:11px}.xkey{bottom:98px;font-size:11px}.xrow{height:38px;font-size:14px}.xrow.item{height:34px}.xtwo{padding:9px 6px}.xrow,.xhead{grid-template-columns:minmax(0,1fr) 56px 64px 66px}.xhead.r,.xtwo{grid-template-columns:minmax(0,1fr) 56px 74px 74px}.xzoom button{width:44px;height:44px}
 }
 @media(max-width:600px){
  #sample{margin-inline:14px}#find{width:auto;flex:1}#colors{max-width:104px}.hero,.top1 .hero{font-size:62px}.card{padding:15px;border-radius:18px}
+ .etable :is(th,td):is(:nth-child(3),:nth-child(6),:nth-child(8)),.etable .who .logo{display:none}.etable .who .sub{max-width:104px}
+ .erow{grid-template-columns:minmax(0,1.3fr) 40px 56px 54px 44px;gap:0 7px}.efind,.efind input{width:100%}.srow{grid-template-columns:minmax(0,1fr) 46px 70px 62px}.srow.co{grid-template-columns:minmax(0,1fr) 64px 70px;padding-block:9px}
  .c4{grid-column:1/-1}.months{padding:8px}.months .row{height:64px}
  .fr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0}.fr>.track{grid-column:1/-1;grid-row:2;height:36px}.fh{padding:0}.fh>.track{height:26px;grid-row:1}.fr>.why{grid-column:1/-1;padding:2px 0}.slide{flex-basis:calc(50% - 11px)}
  .big th,.big td{padding:9px 8px}.rules{grid-template-columns:1fr}.rules dd{border:0;padding-top:0}.two,.regime,.onehead{grid-template-columns:1fr}.port{padding:16px}.chartcard #chart{height:560px}.onehead .hero{font-size:52px!important}.regime{padding:18px}.grid6.wide{grid-template-columns:repeat(2,1fr)}.hero.won{font-size:40px}
@@ -260,10 +294,10 @@ details summary{cursor:pointer}
  <b>투자 분석</b>
  <nav id="nav" aria-label="메뉴"></nav>
  <div id="chips"></div>
- <div id="find" role="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.4 3.4"/></svg><input id="q" type="search" placeholder="종목, 수출 품목, 나라 찾기" aria-label="종목, 수출 품목, 나라, 신호 찾기" autocomplete="off"><div id="hits" hidden></div></div>
+ <div id="find" role="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.4 3.4"/></svg><input id="q" type="search" placeholder="종목, 업종, 수출 품목 찾기" aria-label="종목, 업종, 수출 품목, 나라, 신호 찾기" autocomplete="off"><div id="hits" hidden></div></div>
  <select id="colors" aria-label="오름과 내림 색"><option value="kr">색: 한국식</option><option value="us">색: 미국식</option><option value="cvd">색: 색약 배려</option></select>
 </header>
-<div id="sample" hidden>예시 데이터입니다. 가짜 시장, 가짜 회사, 가짜 수출액으로 만든 값이라 실제 시장 상태도, 실제 회사도, 실제 수출 통계도, TAQ의 실제 성적도 아닙니다.</div>
+<div id="sample" hidden>예시 데이터입니다. 가짜 시장, 가짜 회사, 가짜 실적, 가짜 수출액으로 만든 값이라 실제 시장 상태도, 실제 회사도, 실제 수출 통계도, TAQ의 실제 성적도 아닙니다.</div>
 <div id="view"></div>
 <div id="tip" hidden></div>
 <script>/*VENDOR*/</script>

@@ -1,4 +1,4 @@
-// 종목 가치평가 식. investsite/value.py 와 같은 계산이다(같은지는 tests/test_stocks.py 가 확인).
+// 종목 가치평가 식과 업종 수익률 식. investsite/value.py, market.py 와 같은 계산이다(같은지는 tests/test_stocks.py, test_market.py 가 확인).
 const Value = {
   YEARS: 10, FADES: [0.8, 0.9, 1], STEP: 0.05,
   ev(fcf, g, r, gt) {
@@ -15,4 +15,10 @@ const Value = {
     return (lo + hi) / 2;
   },
   rim: (bps, roe, r, fade) => bps + bps * (roe - r) / (1 + r - fade),
+  // 시가총액 가중 수익률. rows: [[지금 시가총액, 수익률 또는 null], ...]
+  group(rows) {
+    let now = 0, before = 0;
+    for (const [cap, r] of rows) if (r !== null) { now += cap; before += cap / (1 + r); }
+    return before ? now / before - 1 : null;
+  },
 };
