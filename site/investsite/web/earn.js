@@ -181,8 +181,8 @@ function earn(arg) {
 }
 return { earn, lastEvent };
 })();
-// 산업 메뉴: 히트맵, 실적 반응, 수출 지도. 주소에 화면 이름이 없으면 자료가 있는 첫 화면을 연다
+// 산업 메뉴: 히트맵, 실적 반응, 수출 지도, 반도체 증설. 주소에 화면 이름이 없으면 자료가 있는 첫 화면을 연다
 function industryHome(mode, ...arg) {
-  const want = ["heat", "earn", "world", "korea"].includes(mode) ? mode : D.heat && D.heat.stocks ? "heat" : D.industry && D.industry.months ? "world" : "heat";
-  return want === "heat" ? heat(...arg) : want === "earn" ? earn(...arg) : industry(want, ...arg);
+  const want = ["heat", "earn", "world", "korea", "fabs"].includes(mode) ? mode : D.heat && D.heat.stocks ? "heat" : D.industry && D.industry.months ? "world" : "heat";
+  return want === "heat" ? heat(...arg) : want === "earn" ? earn(...arg) : want === "fabs" ? fabs(...arg) : industry(want, ...arg);
 }

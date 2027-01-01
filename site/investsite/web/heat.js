@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- 산업: 업종 히트맵
-// 산업 메뉴 안의 세 화면을 오가는 단추. industry.js, earn.js 도 쓴다
-const SUBS = [["heat", "업종 히트맵"], ["earn", "실적 반응"], ["world", "수출 지도"]];
+// 산업 메뉴 안의 네 화면을 오가는 단추. industry.js, earn.js, fabs.js 도 쓴다
+const SUBS = [["heat", "업종 히트맵"], ["earn", "실적 반응"], ["world", "수출 지도"], ["fabs", "반도체 증설"]];
 function subnav(now) { return h("div.seg.subnav", { role: "navigation", "aria-label": "산업 화면" }, SUBS.map(([k, n]) => h("a", { href: "#industry/" + k, "aria-current": k === now && "page" }, n))); }
 const notyet = (tab, name, why) => view.replaceChildren(h("div.minehead", { style: "padding:0 14px" }, subnav(tab)), h("div.soonbox", null, h("h1", null, `${name}${/[가-힣]$/.test(name) && (name.charCodeAt(name.length - 1) - 0xac00) % 28 ? "을" : "를"} 아직 볼 수 없습니다`), h("p.sub", null, why)));
 

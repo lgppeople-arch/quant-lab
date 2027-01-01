@@ -19,6 +19,7 @@ from taq.analysis import run_version
 from taq.config import load_config
 
 from .build import build_html
+from .fabs import load_fabs
 from .industry import industry_note, industry_payload, load_industry
 from .payload import build_payload
 from .record import append_signal
@@ -210,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     payload = build_payload(data, cfg, f"{now:%Y-%m-%d %H:%M}", log)
     payload["stocks"], payload["mine"] = stocks, mine
     payload["industry"], payload["heat"], payload["earn"] = industry, heat, earn
+    payload["fabs"] = load_fabs(now.date())
     note = industry_note(industry, now) if args.command != "sample" else None
     if note:
         industry["note"] = note
@@ -222,6 +224,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[주의] {gap}")
     print(f"[수출] {industry.get('error') or industry['months'][-1] + ' 까지' + (', ' + note if note else '')}")
     print_market(heat, earn)
+    if "error" in payload["fabs"]:
+        print(f"[반도체 증설] {payload['fabs']['error']}")
     print("[종목 요약]")
     print_stocks(stocks)
     print(f"[화면] {page}")
