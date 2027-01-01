@@ -207,9 +207,10 @@ function screen(arg) {
     side.scrollTop = 0;
   }
   const left0 = c => (T.total[c] || 0) - SCREEN.filter(x => x.country === c).length;
+  const gone = (c, name) => left0(c) === (T.total[c] || 0) ? `${name} 재무 자료는 아직 없음` : `${name} ${left0(c).toLocaleString("ko-KR")}곳`;
   const notes = () => h("footer", null,
     h("div", null, `시세 한국 ${T.priceDay.KR}, 미국 ${T.priceDay.US} · 1달러 ${Math.round(T.usdkrw).toLocaleString("ko-KR")}원`), h("div", null, `출처: ${T.source}`),
-    h("div", null, `재무 숫자가 없거나 결산월이 달라 뺀 회사: 한국 ${left0("KR").toLocaleString("ko-KR")}곳, 미국 ${left0("US").toLocaleString("ko-KR")}곳`));
+    h("div", null, `재무 숫자가 없거나 결산월이 달라 뺀 회사: ${gone("KR", "한국")}, ${gone("US", "미국")}`));
 
   function pick(x) {
     chosen = x; drawPlot(); drawTable(); drawSide();

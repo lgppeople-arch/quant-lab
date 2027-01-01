@@ -212,6 +212,10 @@ POINTS = {
 }
 
 
+class SecRefused(ValueError):
+    """SEC 가 연락처 없는 요청을 거절했다."""
+
+
 def sec_session() -> requests.Session:
     s = requests.Session()
     s.headers.update({"User-Agent": os.environ.get("SEC_USER_AGENT", "").strip() or AGENT, "Accept-Encoding": "gzip, deflate"})
@@ -226,7 +230,7 @@ def sec_json(session, url: str) -> dict | None:
         if e.status == 404:
             return None
         if e.status == 403:
-            raise ValueError("SEC 가 요청을 거절했습니다. site/.env 에 SEC_USER_AGENT=이름 이메일 형식으로 연락처를 적어 주세요.") from None
+            raise SecRefused("SEC 가 요청을 거절했습니다. site/.env 에 SEC_USER_AGENT=이름 이메일 형식으로 연락처를 적어 주세요.") from None
         raise
 
 
@@ -401,6 +405,12 @@ def make(now: datetime, prices: pd.DataFrame, days: dict[str, str], fx: float) -
                           "한국거래소(FinanceData), OpenDART, Yahoo Finance, 미국 증권거래위원회(SEC)")
 
 
+def stored_base(prices: pd.DataFrame) -> pd.DataFrame:
+    """지난번에 저장한 재무 가운데 이 시세 표에 있는 회사."""
+    old = cache.read("site", "screen_base")
+    return pd.DataFrame(columns=BASE_COLUMNS) if old is None else old[old["id"].isin(prices["id"])]
+
+
 def collect(now: datetime) -> dict:
     """재무와 업종을 새로 받아 저장하고, 오늘 시세로 계산해 본다."""
     from .mine.live import KEYS
@@ -412,9 +422,15 @@ def collect(now: datetime) -> dict:
     prices, days, fx = today_prices(now)
     print(f"[시세] 한국 {days['KR']}, 미국 {days['US']}, 상장사 {len(prices):,}곳", flush=True)
     cache.write("site", "screen_industry", yahoo_industries())
-    us = american_base(prices[prices["country"] == "US"], today)
     kr = korean_base(prices[prices["country"] == "KR"], load_kind(), today)
-    cache.write("site", "screen_base", pd.concat([kr, us], ignore_index=True))
+    american = prices[prices["country"] == "US"]
+    us = stored_base(american)
+    cache.write("site", "screen_base", pd.concat([x for x in (kr, us) if len(x)], ignore_index=True))   # 미국이 실패해도 한국은 남는다
+    try:
+        us = american_base(american, today)
+        cache.write("site", "screen_base", pd.concat([kr, us], ignore_index=True))
+    except SecRefused as e:
+        print(f"[주의] {e} 미국은 {'지난번에 받은 숫자를 씁니다.' if len(us) else '비워 두고 한국만 만듭니다.'}", flush=True)
     payload = make(now, prices, days, fx)
     print(f"[계산] 한국 {sum(r[2] == 'KR' for r in payload['rows']):,}곳, 미국 {sum(r[2] == 'US' for r in payload['rows']):,}곳")
     for line in compare(payload, cache.read("site", "screen_industry")):

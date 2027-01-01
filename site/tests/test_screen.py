@@ -189,3 +189,26 @@ def test_sample_payload():
 def test_missing_data_only_blanks_this_page(monkeypatch):
     monkeypatch.setattr(live.cache, "read", lambda *a: None)
     assert live.load_screen(pd.Timestamp("2027-01-01", tz="Asia/Seoul")) == {"error": live.MISSING}
+
+
+@pytest.mark.parametrize("before", [False, True])
+def test_sec_refusal_keeps_korea_and_old_american_numbers(monkeypatch, before):
+    """SEC 가 거절해도 한국은 저장하고, 전에 받은 미국 숫자는 지우지 않는다."""
+    row = lambda i: dict.fromkeys(sc.BASE_COLUMNS) | {"id": i, "ni": 1.0, "equity": 1.0, "whole": False}
+    table = lambda *ids: pd.DataFrame([row(i) for i in ids], columns=sc.BASE_COLUMNS)
+    store = {"screen_base": table("005930", "AAPL")} if before else {}
+    monkeypatch.setattr(live.cache, "read", lambda _, k: store.get(k))
+    monkeypatch.setattr(live.cache, "write", lambda _, k, v: store.update({k: v}))
+    prices = pd.DataFrame({"id": ["005930", "AAPL"], "country": ["KR", "US"]})
+    monkeypatch.setattr(live, "today_prices", lambda now: (prices, {"KR": "-", "US": "-"}, 1.0))
+    monkeypatch.setattr(live, "yahoo_industries", lambda: pd.DataFrame())
+    monkeypatch.setattr("investsite.stocks_live.load_kind", lambda: None)
+    monkeypatch.setattr(live, "korean_base", lambda *a: table("005930"))
+    monkeypatch.setattr(live, "make", lambda *a: {"rows": []})
+    monkeypatch.setattr(live, "compare", lambda *a: [])
+
+    def refuse(*a, **k):
+        raise live.http.HttpError("403", status=403)
+    monkeypatch.setattr(live.http, "get", refuse)
+    live.collect(pd.Timestamp("2027-01-01", tz="Asia/Seoul").to_pydatetime())
+    assert list(store["screen_base"]["id"]) == (["005930", "AAPL"] if before else ["005930"])
