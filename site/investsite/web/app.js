@@ -462,12 +462,16 @@ function score() {
 
 /*INDUSTRY*/
 
+/*HEAT*/
+
+/*EARN*/
+
 // ---------------------------------------------------------------- 메뉴와 찾기
 const soon = (step, what, link) => () => view.replaceChildren(h("div.soonbox", null, h("h1", null, "아직 만들지 않은 화면입니다"), h("p.sub", null, `${step}단계에서 만듭니다: ${what}`), link));
 const PAGES = [
   ["today", "오늘", soon("다른 화면이 갖춰진 다음 ", "시장, 업종, 내 종목에서 오늘 볼 것만 모은 첫 화면")],
   ["market", "시장", market],
-  ["industry", "산업", industry],
+  ["industry", "산업", industryHome],
   ["stock", "종목", stock],
   ["mine", "내 투자", mine],
   ["score", "성적표", score],
@@ -477,7 +481,7 @@ function route() {
   const [id, , draw] = PAGES.find(p => p[0] === want) || PAGES[1];
   if (chart) { chart.remove(); chart = null; }
   tip.hidden = true;
-  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n, f]) => h("a" + ([market, industry, stock, mine, score].includes(f) ? "" : ".soon"), { href: "#" + k, "aria-current": k === id && "page" }, n)));
+  document.getElementById("nav").replaceChildren(...PAGES.map(([k, n]) => h("a" + (k === "today" ? ".soon" : ""), { href: "#" + k, "aria-current": k === id && "page" }, n)));
   view.className = "";
   draw(...arg);
   view.scrollTop = 0; scrollTo(0, 0);
@@ -490,12 +494,12 @@ document.getElementById("chips").append(...[
 
 const q = document.getElementById("q"), hits = document.getElementById("hits");
 const TARGETS = [...((D.stocks && D.stocks.items) || []).map((x, i) => ({ name: x.name, sub: x.code, go: "stock/" + x.code, pic: badge(x.name, i, "s") })),
-  ...D.signals.map(x => ({ name: x.name, sub: "신호", go: "market", sig: x.key, pic: h("span.logo.s", { style: "background:#5b4318" }, "신") })), ...industryTargets()];
+  ...D.signals.map(x => ({ name: x.name, sub: "신호", go: "market", sig: x.key, pic: h("span.logo.s", { style: "background:#5b4318" }, "신") })), ...heatTargets(), ...industryTargets()];
 let found = [];
 function look() {
   const t = q.value.trim().toLowerCase();
   found = [...myTargets(), ...TARGETS].filter(x => !t || (x.name + x.sub).toLowerCase().includes(t)).slice(0, 8);
-  hits.replaceChildren(...(found.length ? found.map((x, i) => h("a" + (i ? "" : ".on"), { href: "#" + x.go, onclick: e => { e.preventDefault(); open(x); } }, x.pic, h("b", null, x.name), h("span.sub", null, x.sub))) : [h("p.sub", { style: "padding:4px 10px" }, "찾는 이름이 없습니다. 종목은 site/config/stocks.yaml 에 넣은 회사만 나옵니다.")]));
+  hits.replaceChildren(...(found.length ? found.map((x, i) => h("a" + (i ? "" : ".on"), { href: "#" + x.go, onclick: e => { e.preventDefault(); open(x); } }, x.pic, h("b", null, x.name), h("span.sub", null, x.sub))) : [h("p.sub", { style: "padding:4px 10px" }, "찾는 이름이 없습니다. 가치평가 화면은 site/config/stocks.yaml 에 넣은 회사만 나옵니다.")]));
   hits.hidden = false;
 }
 function open(x) {

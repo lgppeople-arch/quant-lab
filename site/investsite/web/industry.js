@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- 산업: 수출 지도(지구본과 한국 지도)
 const { industry, industryTargets } = (() => {
 const X = D.industry || { error: "산업 자료가 없는 화면입니다." };
-if (!X.months) return { industryTargets: () => [], industry: () => view.replaceChildren(h("div.soonbox", null, h("h1", null, "수출 지도를 아직 볼 수 없습니다"), h("p.sub", null, X.error))) };
+if (!X.months) return { industryTargets: () => [], industry: () => notyet("world", "수출 지도", X.error) };
 
 const BLUE = "#9db8ff", GOLD = "#ffbe55", LOST = "#5b6785", SEOUL = [126.98, 37.57], HOME = [-158, -40];
 const FONT = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -384,7 +384,7 @@ function industry(mode, sel, spot) {
   const me = ui = { gl: cv("gl"), cv: cv("cv"), fx: cv("fx"), top: h("canvas.top", { role: "img", "aria-label": "수출 지도. 같은 숫자가 양옆 목록에 있습니다" }), left: h("aside.card.scrolls.xleft"), right: h("aside.card.scrolls.xright"), months: h("div.xmonths"), map: h("div.xmap"), picked: h("div.xpicked"), unit: h("span") };
   const turnTo = drive(me.top);
   me.zoom = h("div.xzoom", null, zoomBtn("+", "확대", () => turnTo(zoom * 1.35)), zoomBtn("−", "축소", () => turnTo(zoom / 1.35)), zoomBtn("⟲", "처음 자리", () => { rot = [...HOME]; turnTo(1); }));
-  const top = h("div.xtop", null, seg([["world", "세계"], ["korea", "한국"]], S.view, k => { S.view = k; update(); }, "지도"), me.picked, X.note ? h("span.tag.on", null, X.note) : null);
+  const top = h("div.xtop", null, subnav("world"), seg([["world", "세계"], ["korea", "한국"]], S.view, k => { S.view = k; update(); }, "지도"), me.picked, X.note ? h("span.tag.on", null, X.note) : null);
   const keyBox = h("div.xkey", null, h("span", null, h("i", { style: `background:${BLUE}` }), "작년 금액"), h("span", null, h("i", { style: `background:${GOLD}` }), "늘어난 금액"), h("span", null, h("i", { style: `background:${LOST}` }), "줄어든 금액"), me.unit);
   me.hold = [top, me.zoom, keyBox];
   me.root = h("div.xstage", null, me.gl, me.cv, me.fx, me.top, h("div.xmid", null, me.map, top, me.zoom, keyBox, me.months));
